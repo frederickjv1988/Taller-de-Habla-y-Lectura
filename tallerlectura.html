@@ -1,0 +1,2802 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taller de Habla y Lectura v5</title>
+<style>
+:root{
+  --bg:#f0f7ff;
+  --card:#ffffff;
+  --accent:#2563eb;
+  --accent-soft:#eff6ff;
+  --success:#16a34a;
+  --success-soft:#ecfdf5;
+  --danger:#dc2626;
+  --text:#1e293b;
+  --muted:#64748b;
+  --border:#cbd5e1;
+  --radius:20px;
+}
+*{box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif;}
+body{margin:0;background:var(--bg);color:var(--text);}
+.app{max-width:920px;margin:0 auto;padding:14px;}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:var(--card);padding:12px;border-radius:18px;
+  box-shadow:0 6px 18px rgba(0,0,0,.06);margin-bottom:14px;
+  position:sticky;top:8px;z-index:10;
+}
+.top-title{font-weight:800;color:var(--accent);}
+.top-stats{font-size:14px;color:var(--muted);font-weight:700;}
+.btn{
+  border:0;background:var(--accent);color:#fff;
+  padding:10px 14px;border-radius:14px;font-weight:700;
+  cursor:pointer;font-size:15px;
+}
+.btn:hover{filter:brightness(1.05);}
+.btn.small{padding:8px 10px;font-size:13px;background:#e2e8f0;color:var(--text);}
+.btn.small.active{background:var(--accent);color:#fff;}
+.btn.success{background:var(--success);}
+.btn.danger{background:var(--danger);}
+.btn.voice{background:var(--accent);min-width:86px;}
+.btn.voice.slow{background:#f59e0b;color:#1e293b;}
+.btn.voice.frase{background:#10b981;}
+.btn.voice.record{background:#ef4444;}
+.card{
+  background:var(--card);border-radius:var(--radius);
+  padding:16px;margin-bottom:14px;
+  box-shadow:0 6px 18px rgba(0,0,0,.06);
+}
+.hero{text-align:center;padding:28px 12px;}
+.hero h1{margin:0;color:var(--accent);font-size:32px;}
+.hero p{color:var(--muted);font-size:16px;}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0;}
+.menu-card{
+  border:0;background:var(--card);border-radius:18px;
+  padding:18px 12px;font-size:17px;font-weight:800;color:var(--text);
+  cursor:pointer;box-shadow:0 5px 14px rgba(0,0,0,.06);
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  transition:transform .12s;
+}
+.menu-card:hover{transform:translateY(-2px);color:var(--accent);}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;}
+.emoji-big{font-size:84px;margin:14px 0;}
+.word{font-size:44px;font-weight:900;letter-spacing:4px;text-align:center;margin:8px 0;}
+.visual-card{position:relative;text-align:center;cursor:pointer;border:3px solid var(--border);}
+.visual-card.done{border-color:var(--success);background:var(--success-soft);}
+.star-badge{position:absolute;top:10px;right:14px;font-size:34px;}
+.build{
+  min-height:58px;border:2px dashed var(--border);border-radius:16px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;font-weight:800;color:var(--accent);
+  padding:12px;margin:10px 0;text-align:center;
+}
+.input-big{
+  width:100%;max-width:380px;font-size:28px;text-align:center;
+  padding:12px;border:3px solid var(--border);border-radius:16px;
+  text-transform:uppercase;
+}
+.feedback{min-height:30px;text-align:center;font-size:18px;font-weight:800;margin:8px 0;}
+.chip{
+  border:2px solid var(--border);background:#fff;border-radius:999px;
+  padding:7px 12px;font-size:13px;font-weight:800;cursor:pointer;
+}
+.chip.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+.bar{height:22px;background:var(--border);border-radius:14px;overflow:hidden;}
+.fill{height:100%;background:var(--success);width:0;transition:width .4s;}
+.progress-item{
+  background:#fff;border:2px solid var(--border);border-radius:16px;
+  padding:12px;cursor:pointer;text-align:center;
+  display:flex;flex-direction:column;gap:6px;
+}
+.progress-item.done{border-color:var(--success);background:var(--success-soft);}
+.caa-card{
+  background:#fff;border:3px solid var(--border);border-radius:18px;
+  padding:14px;display:flex;flex-direction:column;align-items:center;
+  gap:6px;cursor:pointer;
+}
+.caa-card span{font-size:40px;}
+.caa-card small{font-weight:800;font-size:14px;}
+.modal{
+  position:fixed;inset:0;background:rgba(15,23,42,.6);
+  display:flex;align-items:center;justify-content:center;
+  padding:18px;z-index:50;
+}
+.modal-box{
+  background:#fff;border-radius:22px;padding:20px;
+  max-width:520px;width:100%;max-height:88vh;overflow:auto;text-align:center;
+}
+.emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;}
+.emoji-btn{
+  font-size:32px;border:2px solid var(--border);border-radius:14px;
+  background:#f8fafc;cursor:pointer;padding:8px;
+}
+.list{list-style:none;padding:0;margin:10px 0;display:flex;flex-direction:column;gap:8px;}
+.list li{
+  background:#f8fafc;border-radius:12px;padding:10px;
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+}
+.oculto{display:none !important;}
+select,input,textarea{padding:10px;border:2px solid var(--border);border-radius:12px;font-size:15px;}
+textarea{width:100%;min-height:70px;}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;}
+.lang-card{border:2px solid var(--border);border-radius:16px;padding:14px;background:#f8fafc;}
+.lang-card h3{margin-top:0;color:var(--accent);}
+details{margin:8px 0;}
+summary{cursor:pointer;font-weight:800;color:var(--accent);padding:6px 0;}
+details ol,details ul{margin:6px 0 6px 18px;line-height:1.6;}
+body.contraste .lang-card{background:#fff;color:#000;border:2px solid #000;}
+body.contraste summary{color:#000;}
+  /* --- Ejercicios del libro (estilo Nacho) --- */
+  .cuento-line{
+    background:#f8fafc;border-radius:12px;padding:10px;margin:8px 0;
+    display:flex;justify-content:space-between;align-items:center;gap:8px;
+  }
+  #trazoCanvas{
+    width:100%;max-width:560px;height:220px;display:block;margin:8px auto;
+    border:2px dashed var(--border);border-radius:16px;background:#fff;
+    touch-action:none;cursor:crosshair;
+  }
+  .trazo-word{
+    font-size:56px;font-weight:900;letter-spacing:8px;text-align:center;
+    color:var(--accent);margin:6px 0;
+  }
+  body.contraste .cuento-line{background:#fff;color:#000;border:2px solid #000;}
+  body.contraste #trazoCanvas{background:#fff;border-color:#000;}
+  body.contraste .trazo-word{color:#000;}
+
+  /* --- Creditos, sesion y accesibilidad --- */
+  .credit{font-size:14px;color:var(--muted);margin-top:10px;}
+  .sesion-box{border:2px solid var(--border);border-radius:16px;padding:12px;background:var(--accent-soft);}
+  .sesion-bar{height:14px;background:#fff;border-radius:999px;overflow:hidden;border:1px solid var(--border);}
+  .sesion-fill{height:100%;background:var(--success);width:100%;transition:width .5s linear;}
+  #guardadoAviso{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 14px;border-radius:12px;z-index:200;max-width:90vw;font-weight:700;}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px;}
+  body.texto-grande{zoom:1.12;}
+  body.texto-muy-grande{zoom:1.25;}
+  body.reduce-motion *{transition:none !important;animation:none !important;}
+  body.contraste{background:#fff;color:#000;}
+  body.contraste .card,body.contraste .menu-card,body.contraste .visual-card,body.contraste .caa-card,body.contraste .progress-item,body.contraste .modal-box{background:#fff;color:#000;border:3px solid #000;}
+  body.contraste .btn{background:#000;color:#fff;}
+  body.contraste .btn.voice.slow,body.contraste .btn.voice.frase,body.contraste .btn.voice.record{background:#000;color:#fff;}
+  body.contraste .chip{border-color:#000;background:#fff;color:#000;}
+  body.contraste .chip.active{background:#000;color:#fff;}
+  body.contraste .feedback,body.contraste .build{color:#000;border-color:#000;}
+  body.contraste .input-big{border-color:#000;}
+  .emoji-btn{min-height:44px;}
+  @media (max-width:520px){
+    .emoji-grid{grid-template-columns:repeat(4,1fr);}
+    .emoji-btn{min-height:48px;font-size:26px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;}
+  }
+  .topbar{flex-wrap:wrap;}
+</style>
+</head>
+<body>
+<div class="app">
+  <header id="topbar" class="topbar oculto">
+    <button class="btn small" id="btnHome">🏠 Inicio</button>
+    <button class="btn small" id="btnKofiTop" data-kofi>☕ Donar</button>
+    <div class="top-title" id="topTitle">Inicio</div>
+    <div class="top-stats">⭐ <span id="topStars">0</span> · <span id="topProgress">0%</span></div>
+  </header>
+
+  <main>
+    <!-- INICIO -->
+    <section id="view-inicio" class="view">
+      <div class="card hero">
+        <h1>🎓 Taller de Habla y Lectura</h1>
+        <p>Estimulación dinámica para niños con autismo y apoyo práctico para padres</p>
+        <p class="credit">Hecho por Frederick Josue Velasquez · Made with ❤️</p>
+        <div class="top-stats">⭐ <span id="homeStars">0</span> · <span id="homeProgress">0%</span></div>
+      </div>
+
+      <div class="menu">
+        <button class="menu-card" data-view="practicar">📖<span>Practicar</span></button>
+        <button class="menu-card" data-view="oraciones">🧩<span>Completar frases</span></button>
+        <button class="menu-card" data-view="caa">🗣️<span>Comunicación</span></button>
+        <button class="menu-card" data-view="progreso">🏆<span>Mi progreso</span></button>
+        <button class="menu-card" data-view="palabras">➕<span>Crear palabra</span></button>
+        <button class="menu-card" data-view="juegos">🏠<span>Juegos en casa</span></button>
+        <button class="menu-card" data-view="padres">🧑‍👩‍👧<span>Panel padres</span></button>
+        <button class="menu-card" data-view="libro">📕<span>Ejercicios del libro</span></button>
+        <button class="menu-card" data-view="nacho">📚<span>Nacho</span></button>
+        <button class="menu-card" data-view="instrucciones">📘<span>Instrucciones</span></button>
+        <button class="menu-card" data-view="manual">❓<span>Guía</span></button>
+        <button class="menu-card" data-view="ajustes">⚙️<span>Ajustes</span></button>
+      </div>
+
+      <div class="row">
+        <button class="btn" data-kofi>☕ Donar para este taller</button>
+      </div>
+
+      <div class="card">
+        <h3>💡 Consejo para hoy</h3>
+        <p>
+          Usa un soporte visual y espera con calma. Las rutinas visuales y tableros CAA
+          ayudan a que el niño se exprese con menos frustración [1][5].
+        </p>
+      </div>
+    </section>
+
+    <!-- PRÁCTICA -->
+    <section id="view-practicar" class="view oculto">
+      <div class="card">
+        <label for="nivelSelect" style="font-weight:800">Nivel</label>
+        <select id="nivelSelect" style="width:100%; margin:8px 0 12px"></select>
+        <div class="row" id="chips"></div>
+      </div>
+
+      <div class="card">
+        <div class="grid-2">
+          <div>
+            <label for="modoSelect" style="font-weight:800">Modo</label>
+            <select id="modoSelect" style="width:100%;margin:6px 0 0">
+              <option value="producir">Producir (armar / escribir)</option>
+              <option value="reconocer">Reconocer (tocar la imagen)</option>
+            </select>
+          </div>
+          <div>
+            <label for="sesionMin" style="font-weight:800">Sesión</label>
+            <select id="sesionMin" style="width:100%;margin:6px 0 0">
+              <option value="5">5 minutos</option>
+              <option value="10" selected>10 minutos</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn small success" id="btnSesionIniciar">▶️ Iniciar sesión</button>
+        </div>
+        <div id="sesionBox" class="sesion-box oculto" style="margin-top:10px">
+          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center">
+            <strong>⏱️ Sesión en curso</strong>
+            <span id="sesionTimer" style="font-weight:900;font-size:20px">10:00</span>
+          </div>
+          <div class="sesion-bar" style="margin-top:8px"><div class="sesion-fill" id="sesionFill"></div></div>
+          <div class="row" style="margin:8px 0 0">
+            <button class="btn small" id="btnSesionPausa">⏸ Pausa</button>
+            <button class="btn small danger" id="btnSesionTerminar">⏹ Terminar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card visual-card" id="wordCard">
+        <div class="star-badge" id="starBadge">☆</div>
+        <div id="visual"></div>
+        <div class="word" id="wordText"></div>
+      </div>
+
+      <div class="row">
+        <button class="btn voice" id="btnWord">🔊 Palabra</button>
+        <button class="btn voice slow" id="btnSlow">🐢 Lento</button>
+        <button class="btn voice frase" id="btnPhrase">💬 Frase</button>
+        <button class="btn voice record" id="btnRecord">🎤 3s</button>
+        <button class="btn voice oculto" id="btnPlay">▶️ Oír</button>
+      </div>
+
+      <div class="row">
+        <label class="btn small" for="filePhoto">📷 Foto</label>
+        <input id="filePhoto" class="oculto" type="file" accept="image/*">
+        <button class="btn small" id="btnEmoji">🎨 Emoji</button>
+        <button class="btn small oculto" id="btnResetPhoto">↩️ Original</button>
+      </div>
+
+      <div id="reconBody" class="card oculto">
+        <h2>🔍 ¿Cuál es…?</h2>
+        <p>Toca la imagen que representa la palabra.</p>
+        <div class="feedback" id="reconFeedback" aria-live="polite"></div>
+        <div class="grid" id="reconOptions"></div>
+        <div class="row">
+          <button class="btn small" id="btnReconSiguiente">Siguiente ➡</button>
+        </div>
+      </div>
+
+      <div class="card" id="practicaCard">
+        <h3>1. Escucha cada sílaba</h3>
+        <div class="row" id="syllGuide"></div>
+
+        <h3>2. Arma la palabra</h3>
+        <div class="build" id="build"></div>
+        <div class="row" id="syllOptions"></div>
+
+        <h3>3. Escribe</h3>
+        <input id="writeInput" class="input-big" autocomplete="off" placeholder="Escribe aquí">
+        <div class="feedback" id="writeFeedback" aria-live="polite" role="status"></div>
+
+        <div class="row">
+          <button class="btn" id="btnPrev">⬅ Anterior</button>
+          <button class="btn" id="btnNext">Siguiente ➡</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ORACIONES -->
+    <section id="view-oraciones" class="view oculto">
+      <div class="card visual-card" id="oracionCard">
+        <div class="emoji-big" id="oracionEmoji"></div>
+        <div class="word" style="font-size:32px" id="oracionText"></div>
+      </div>
+
+      <div class="row" id="oracionOptions"></div>
+      <div class="feedback" id="oracionFeedback" aria-live="polite" role="status"></div>
+
+      <div class="row">
+        <button class="btn" id="btnOracionPrev">⬅ Anterior</button>
+        <button class="btn" id="btnOracionNext">Siguiente ➡</button>
+      </div>
+    </section>
+
+    <!-- CAA -->
+    <section id="view-caa" class="view oculto">
+      <div class="card">
+        <h2>🗣️ Comunicación funcional</h2>
+        <p>Toca las tarjetas para armar una frase corta.</p>
+        <div class="build" id="caaPhrase"></div>
+        <div class="row">
+          <button class="btn success" id="btnSpeakCAA">🔊 Decir</button>
+          <button class="btn small" id="btnClearCAA">🧹 Borrar</button>
+        </div>
+        <div class="grid" id="caaGrid"></div>
+      </div>
+    </section>
+
+    <!-- PROGRESO -->
+    <section id="view-progreso" class="view oculto">
+      <div class="card">
+        <h2>🏆 Progreso</h2>
+        <div class="bar"><div class="fill" id="progressFill"></div></div>
+        <p id="progressInfo"></p>
+        <button class="btn danger" id="btnResetProgress">Reiniciar estrellas</button>
+      </div>
+      <div class="grid" id="progressGrid"></div>
+    </section>
+
+    <!-- PALABRAS PERSONALIZADAS -->
+    <section id="view-palabras" class="view oculto">
+      <div class="card">
+        <h2>➕ Crear tarjeta personalizada</h2>
+        <div style="display:grid;gap:10px">
+          <label>Bloque <select id="customBloque"></select></label>
+          <label>Palabra <input id="customWord" placeholder="CASA"></label>
+          <label>Sílabas separadas por guion <input id="customSilabas" placeholder="CA-SA"></label>
+          <label>Frase <input id="customFrase" placeholder="Esta es mi casa."></label>
+          <label>Emoji <input id="customEmoji" value="⭐" maxlength="4" style="width:70px"></label>
+          <label>Foto <input id="customFile" type="file" accept="image/*"></label>
+        </div>
+        <div class="row" style="justify-content:flex-start">
+          <button class="btn success" id="btnSaveCustom">Guardar</button>
+        </div>
+        <div class="feedback" id="customFeedback"></div>
+      </div>
+
+      <div class="card">
+        <h3>Palabras guardadas</h3>
+        <div class="grid" id="customGrid"></div>
+      </div>
+    </section>
+
+    <!-- JUEGOS -->
+    <section id="view-juegos" class="view oculto">
+      <div class="card">
+        <h2>🏠 Juegos en casa</h2>
+        <p>Actividades sin pantalla para practicar en familia.</p>
+      </div>
+      <div class="grid" id="juegosGrid"></div>
+    </section>
+
+    <!-- PADRES -->
+    <section id="view-padres" class="view oculto">
+      <div class="grid-2">
+        <div class="card">
+          <h2>📋 Rutina visual</h2>
+          <div class="row" style="justify-content:flex-start">
+            <input id="rutinaInput" placeholder="Paso...">
+            <button class="btn small" id="btnAddRutina">➕</button>
+          </div>
+          <ul class="list" id="rutinaList"></ul>
+        </div>
+
+        <div class="card">
+          <h2>📝 Registro del día</h2>
+          <div class="row" id="logTypeRow">
+            <button class="btn small log-type active" data-type="Logro">✅ Logro</button>
+            <button class="btn small log-type" data-type="Dificultad">⚠️ Dificultad</button>
+            <button class="btn small log-type" data-type="Bienestar">🙂 Bienestar</button>
+          </div>
+          <textarea id="logInput" placeholder="Ej: hoy pidió agua, se calmó con audífonos, hojeó un libro"></textarea>
+          <div class="row" style="justify-content:flex-start">
+            <button class="btn success" id="btnSaveLog">Guardar</button>
+          </div>
+          <ul class="list" id="logList"></ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🧰 Respaldo e impresión</h2>
+        <div class="row" style="justify-content:flex-start">
+          <button class="btn small" id="btnExport">⬇️ Exportar respaldo</button>
+          <label class="btn small" for="fileImport">⬆️ Importar</label>
+          <input id="fileImport" class="oculto" type="file" accept="application/json">
+          <button class="btn small" id="btnPrintRutina">🖨️ Imprimir rutina</button>
+        </div>
+        <div class="sesion-box" style="margin-top:10px">
+          <strong>🧭 Guía de sesión (5–10 min)</strong>
+          <ol style="margin:8px 0 0 18px;line-height:1.7">
+            <li>Elige un nivel y un modo (producir o reconocer).</li>
+            <li>Inicia la sesión y usa la pausa si el niño necesita un descanso.</li>
+            <li>Escucha, arma/escribe o toca la imagen, según el modo.</li>
+            <li>Si hay frustración, termina la sesión y registra la dificultad.</li>
+            <li>Al final, revisa el progreso y guarda un respaldo.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🧩 Ideas para el adulto</h2>
+        <ul style="line-height:1.7">
+          <li>Prepara el día con una rutina visual antes de iniciar actividades [5].</li>
+          <li>Registra logros pequeños y dificultades para ver patrones [2][3].</li>
+          <li>Incluye cuidado de tu bienestar: pausas, apoyo familiar y señales de alerta [2].</li>
+          <li>Usa actividades guiadas para casa con instrucciones claras [3][4].</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- NACHO -->
+    <section id="view-nacho" class="view oculto">
+      <div class="card">
+        <h2>📚 Nacho: silabario y libro de lectura</h2>
+        <p>La Cartilla Nacho / Nacho Lee es el silabario y libro inicial de lectura más conocido en Hispanoamérica para enseñar a leer y escribir en español. En Honduras se consigue fácilmente en librerías locales. Este banco es un material de apoyo breve e inspirado en el libro; no reemplaza la práctica con el ejemplar ni su guía del maestro.</p>
+        <div class="sesion-box"><strong>Nota:</strong> las oraciones son breves y de uso educativo; no se reproduce el libro completo.</div>
+      </div>
+
+      <div class="card">
+        <h2>Nacho 1 · Cartilla y silabario (primer grado)</h2>
+        <p>Oraciones y palabras del libro inicial. Toca 🔊 Oír para escuchar.</p>
+        <div class="grid" id="nacho1Grid"></div>
+      </div>
+
+      <div class="card">
+        <h2>Palabras del silabario (Nacho 1)</h2>
+        <p>Palabras de la primera página del libro; toca 🔊 Oír para escuchar.</p>
+        <div class="grid" id="nacho1Palabras"></div>
+      </div>
+
+      <div class="card">
+        <h2>Nacho 2 · Segundo grado</h2>
+        <p>Contenidos y oraciones del segundo libro: pronombres, m antes de b/p, signos, cuentos y comprensión.</p>
+        <div class="grid" id="nacho2Box"></div>
+      </div>
+
+      <div class="card">
+        <h2>Ideas para el adulto</h2>
+        <ul>
+          <li>Lee en voz alta una oración y pide al niño que la repita o la señale.</li>
+          <li>Usa el libro original como guía; estas oraciones son un complemento.</li>
+          <li>Combina con la práctica de sílabas y palabras de la sección Practicar.</li>
+          <li>Registra lo que el niño lee o escucha en el panel de padres.</li>
+          <li>Guarda un respaldo antes de cambiar de dispositivo.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- EJERCICIOS DEL LIBRO -->
+    <section id="view-libro" class="view oculto">
+      <div class="card">
+        <h2>📕 Ejercicios del libro</h2>
+        <p>Inspirado en las páginas del silabario: familias de letras con sílabas, palabras con dibujos, oraciones para leer, trazos y cuentos. Elige una letra y practica poco a poco. Cada estrella ⭐ junto a la letra es su progreso guardado.</p>
+        <div class="row" id="libroLetras"></div>
+        <p style="text-align:center;color:var(--muted);font-weight:700">⭐ Actividades completadas hoy: <span id="libroStars">0</span></p>
+      </div>
+
+      <div class="card">
+        <h2>1. Familia de la letra <span id="libroLetra">M</span></h2>
+        <h3>Sílabas · toca para escuchar</h3>
+        <div class="row" id="libroSilabas"></div>
+        <h3>Palabras del libro</h3>
+        <div class="grid" id="libroPalabras"></div>
+        <h3>🎲 ¿Cuál palabra empieza con…?</h3>
+        <p id="libroPregunta" style="font-weight:800;text-align:center;font-size:18px"></p>
+        <div class="row" id="libroOpciones"></div>
+        <div class="feedback" id="libroFeedback" aria-live="polite"></div>
+        <h3>🔊 Escucha la palabra y encuentra su sílaba</h3>
+        <p style="color:var(--muted)">Toca 🔊 para oír la palabra y elige con qué sílaba empieza. Toca el dibujo para oírla de nuevo.</p>
+        <p id="libroPreguntaSilaba" style="font-weight:800;text-align:center;font-size:18px"></p>
+        <div class="row" id="libroOpcionesSilaba"></div>
+        <div class="feedback" id="libroFeedbackSilaba" aria-live="polite"></div>
+      </div>
+
+      <div class="card">
+        <h2>2. Lee conmigo</h2>
+        <p>Toca cada palabra para escucharla, después toda la oración. Cuando la lea, marca <strong>✔ Ya lo leí</strong>.</p>
+        <div id="libroOraciones"></div>
+      </div>
+
+      <div class="card">
+        <h2>3. Trazos y copia (motricidad fina)</h2>
+        <p>Repasa la palabra con el dedo (pantalla táctil) o el ratón, siguiendo la letra punteada. Trazar despacio prepara la mano para escribir. Si prefieres lápiz y papel, imprime los trazos.</p>
+        <div class="trazo-word" id="trazoPalabra"></div>
+        <canvas id="trazoCanvas" width="560" height="220"></canvas>
+        <div class="row">
+          <button class="btn small" id="btnTrazoBorrar">🧹 Borrar trazo</button>
+          <button class="btn small success" id="btnTrazoListo">✔ ¡Lo logré!</button>
+          <button class="btn small" id="btnTrazoOtro">🔄 Otra palabra</button>
+          <button class="btn small" id="btnTrazoPrint">🖨️ Imprimir trazos</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>4. Cuentos para leer juntos</h2>
+        <p>Elige un cuento, toca 🔊 para escuchar cada parte y responde las preguntas.</p>
+        <div class="row" id="libroCuentos" style="margin-bottom:10px"></div>
+        <div id="libroCuento"></div>
+        <div id="libroCuentoPreg"></div>
+      </div>
+
+      <div class="card">
+        <h2>Ideas para el adulto</h2>
+        <ul>
+          <li>Una letra por día es suficiente: sílabas, palabras, oraciones y trazos de esa letra.</li>
+          <li>En los trazos, guía la mano del niño las primeras veces y luego deja que lo haga solo, sin prisa.</li>
+          <li>En "Lee conmigo", señala cada palabra con el dedo mientras la escucha: así conecta el sonido con lo escrito.</li>
+          <li>Celebra cada intento; el cuento sirve para conversar: pregunta "¿qué pasó?" y espera la respuesta.</li>
+          <li>Usa el botón 🎵 por sílabas cuando una palabra cueste: oírla despacio en partes (ma-le-ta) ayuda a articulación y lectura.</li>
+          <li>Si los juegos resultan difíciles, activa el Modo fácil en ⚙️ Ajustes: quedan 2 opciones en lugar de 3.</li>
+          <li>Usa el botón 🖨️ Imprimir para practicar con lápiz, crayón o plastilina sobre papel.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- INSTRUCCIONES -->
+    <section id="view-instrucciones" class="view oculto">
+      <div class="card">
+        <h2>📘 Instrucciones de uso / How to use</h2>
+        <p>Esta guía explica cómo usar el taller, qué hace cada actividad y cómo cuidar la experiencia del niño. / This guide explains how to use the app, what each activity does and how to make the experience comfortable for the child.</p>
+
+        <div class="grid-2">
+          <div class="lang-card">
+            <h3>🇪🇸 Español</h3>
+
+            <details>
+              <summary>Empezar en 2 minutos</summary>
+              <ol>
+                <li>Abre la app y entra en <strong>Practicar</strong>.</li>
+                <li>Elige un nivel (empieza por 1 · Vocales) y un modo: <strong>Producir</strong> (arma/escribe) o <strong>Reconocer</strong> (tocar la imagen).</li>
+                <li>Pulsa <strong>Iniciar sesión</strong> y usa 5–10 minutos. Si el niño necesita una pausa, usa <strong>Pausa</strong>.</li>
+                <li>Escucha la palabra, arma las sílabas o toca la imagen correcta. Cada logro gana una estrella.</li>
+                <li>Al terminar, revisa <strong>Mi progreso</strong> y guarda un <strong>respaldo</strong>.</li>
+              </ol>
+            </details>
+
+            <details>
+              <summary>Qué hace cada actividad</summary>
+              <ul>
+                <li><strong>Practicar:</strong> escucha la palabra y sus sílabas; arma la palabra con sílabas o escribe; puedes cambiar la imagen por una foto o emoji.</li>
+                <li><strong>Completar frases:</strong> elige la palabra que completa la frase; al acertar se escucha la frase completa.</li>
+                <li><strong>Comunicación (AAC):</strong> arma frases cortas con tarjetas (YO QUIERO, AGUA, AYUDA, NO, MÁS, etc.) y pulsa <strong>Decir</strong>.</li>
+                <li><strong>Mi progreso:</strong> ve las palabras dominadas, el porcentaje y reinicia estrellas si es necesario.</li>
+                <li><strong>Crear palabra:</strong> añade una palabra nueva con sílabas, frase, emoji o foto; se usa en Practicar.</li>
+                <li><strong>Juegos en casa:</strong> actividades sin pantalla para practicar con objetos y familia.</li>
+                <li><strong>Ejercicios del libro:</strong> familias de letras con sílabas, palabras con dibujos, oraciones para leer, trazos en pantalla e impresión, y un cuento con preguntas; todo inspirado en la Cartilla Nacho.</li>
+                <li><strong>Nacho:</strong> banco breve de oraciones y contenidos del libro inicial y del segundo grado, para leer en voz alta y conversar.</li>
+                <li><strong>Panel padres:</strong> rutina visual, registro del día (logros, dificultades, bienestar) e ideas para el adulto.</li>
+                <li><strong>Ajustes:</strong> reduce movimiento, alto contraste, tamaño de texto, voz/velocidad, sonido y espera extra.</li>
+                <li><strong>Respaldo:</strong> exporta/importa un archivo JSON, imprime la rutina y guarda un respaldo antes de cambiar de dispositivo.</li>
+              </ul>
+            </details>
+
+            <details>
+              <summary>Rutina sugerida de 5–10 minutos</summary>
+              <ol>
+                <li>Un objetivo único (por ejemplo, “escuchar la palabra AGUA” o “tocar 3 imágenes”).</li>
+                <li>Empieza con una modelo y espera 5–10 segundos antes de ayudar.</li>
+                <li>Usa el modo que menos esfuerzo pida: producir, reconocer o comunicación.</li>
+                <li>Celebra cualquier intento (palabra, gesto, señal, tarjeta).</li>
+                <li>Si hay frustración, para, cambia de actividad o termina; registra la dificultad.</li>
+              </ol>
+            </details>
+
+            <details>
+              <summary>Consejos para autismo y apoyo práctico</summary>
+              <ul>
+                <li>Menos estímulos: apaga pantallas o sonidos que no necesites durante la tarea.</li>
+                <li>Instrucciones cortas y concretas; muestra el ejemplo antes de pedir.</li>
+                <li>Usa fotos familiares, objetos reales y soportes visuales.</li>
+                <li>Celebra respuestas alternativas: mirada, gesto, señal, tarjeta o palabra.</li>
+                <li>Evita presión y castigos; la predictibilidad y las pausas ayudan.</li>
+                <li>Este recurso es complementario; no reemplaza una evaluación o terapia individual.</li>
+              </ul>
+            </details>
+
+            <details>
+              <summary>Datos, privacidad y respaldo</summary>
+              <ul>
+                <li>Todo se guarda en este dispositivo/navegador (localStorage); no hay cuenta ni servidores propios.</li>
+                <li>Si borras datos del navegador o usas ventana privada, la información puede perderse.</li>
+                <li>Antes de cambiar de dispositivo o limpiar datos, usa <strong>Exportar respaldo</strong> y, en el otro, <strong>Importar</strong>.</li>
+                <li>Las fotos se guardan comprimidas; si el navegador bloquea el almacenamiento, la app avisa.</li>
+                <li>El botón de Ko-fi abre el sitio externo; no es necesario para usar la app.</li>
+              </ul>
+            </details>
+
+            <details>
+              <summary>Solución de problemas</summary>
+              <ul>
+                <li><strong>No suena la voz:</strong> revisa que el sonido esté activado, que el volumen no esté en mute y que haya una voz española disponible; cierra y vuelve a abrir la pestaña.</li>
+                <li><strong>No se graba audio:</strong> concede el permiso del micrófono y usa un navegador actualizado.</li>
+                <li><strong>No importa un respaldo:</strong> verifica que el archivo sea JSON y que se haya exportado desde esta app.</li>
+                <li><strong>Fotos grandes:</strong> la app las comprime; si falla, prueba otra foto o recorta la imagen.</li>
+                <li><strong>Los datos no se guardan:</strong> comprueba que no estás en modo privado/incógnito y que el navegador permite almacenamiento local.</li>
+              </ul>
+            </details>
+          </div>
+
+          <div class="lang-card">
+            <h3>🇬🇧 English</h3>
+
+            <details>
+              <summary>Get started in 2 minutes</summary>
+              <ol>
+                <li>Open the app and go to <strong>Practice</strong>.</li>
+                <li>Choose a level (start with 1 · Vowels) and a mode: <strong>Produce</strong> (build/type) or <strong>Recognize</strong> (tap the picture).</li>
+                <li>Press <strong>Start session</strong> and use 5–10 minutes. If the child needs a break, use <strong>Pause</strong>.</li>
+                <li>Listen to the word, build the syllables or tap the correct picture. Each success earns a star.</li>
+                <li>When done, check <strong>My progress</strong> and save a <strong>backup</strong>.</li>
+              </ol>
+            </details>
+
+            <details>
+              <summary>What each activity does</summary>
+              <ul>
+                <li><strong>Practice:</strong> listen to the word and syllables; build it with syllables or type it; you can replace the picture with a photo or emoji.</li>
+                <li><strong>Complete sentences:</strong> choose the word that completes the sentence; a correct answer plays the full sentence.</li>
+                <li><strong>Communication (AAC):</strong> build short phrases with cards (I WANT, WATER, HELP, NO, MORE, etc.) and press <strong>Say</strong>.</li>
+                <li><strong>My progress:</strong> see mastered words, the percentage and reset stars if needed.</li>
+                <li><strong>Create word:</strong> add a new word with syllables, sentence, emoji or photo; it appears in Practice.</li>
+                <li><strong>Games at home:</strong> screen-free activities to practice with objects and family.</li>
+                <li><strong>Book exercises:</strong> letter families with syllables, illustrated words, sentences to read, on-screen tracing and printing, and a story with questions; all inspired by the Cartilla Nacho.</li>
+                <li><strong>Nacho:</strong> a brief bank of sentences and content from the initial and second-grade books, for reading aloud and talking.</li>
+                <li><strong>Parent panel:</strong> visual routine, daily log (wins, difficulties, well-being) and ideas for the adult.</li>
+                <li><strong>Settings:</strong> reduce motion, high contrast, text size, voice/speed, sound and extra wait time.</li>
+                <li><strong>Backup:</strong> export/import a JSON file, print the routine and save a backup before switching devices.</li>
+              </ul>
+            </details>
+
+            <details>
+              <summary>Suggested 5–10 minute routine</summary>
+              <ol>
+                <li>One goal at a time (for example, “listen to the word WATER” or “tap 3 pictures”).</li>
+                <li>Start with a model and wait 5–10 seconds before helping.</li>
+                <li>Use the mode that asks for least effort: produce, recognize or communication.</li>
+                <li>Celebrate any attempt (word, gesture, signal or card).</li>
+                <li>If frustration appears, stop, change activity or end; log the difficulty.</li>
+              </ol>
+            </details>
+
+            <details>
+              <summary>Tips for autism and practical support</summary>
+              <ul>
+                <li>Less noise: turn off screens or sounds you don't need during the task.</li>
+                <li>Short, concrete instructions; show the example before asking.</li>
+                <li>Use family photos, real objects and visual supports.</li>
+                <li>Celebrate alternative responses: eye gaze, gesture, signal, card or word.</li>
+                <li>Avoid pressure and punishment; predictability and breaks help.</li>
+                <li>This resource is complementary; it does not replace an individual assessment or therapy.</li>
+              </ul>
+            </details>
+
+            <details>
+              <summary>Data, privacy and backup</summary>
+              <ul>
+                <li>Everything is stored on this device/browser (localStorage); there is no account or custom server.</li>
+                <li>If you clear browser data or use private browsing, information may be lost.</li>
+                <li>Before switching devices or clearing data, use <strong>Export backup</strong> and, on the other device, <strong>Import</strong>.</li>
+                <li>Photos are stored compressed; if the browser blocks storage, the app warns you.</li>
+                <li>The Ko-fi button opens an external site; it is not required to use the app.</li>
+              </ul>
+            </details>
+
+            <details>
+              <summary>Troubleshooting</summary>
+              <ul>
+                <li><strong>No sound:</strong> check that sound is on, the volume is not muted and a Spanish voice is available; reopen the tab.</li>
+                <li><strong>Audio not recording:</strong> allow microphone permission and use an up-to-date browser.</li>
+                <li><strong>Backup will not import:</strong> check that the file is JSON and was exported from this app.</li>
+                <li><strong>Large photos:</strong> the app compresses them; if it fails, try another photo or crop the image.</li>
+                <li><strong>Data not saved:</strong> check you are not in private/incognito mode and that the browser allows local storage.</li>
+              </ul>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+      <h2>Mapa rápido / Quick map</h2>
+      <div class="grid-2">
+        <div>
+          <p><strong>Practicar</strong> · palabras y sílabas · <strong>Completar frases</strong> · sentence completion · <strong>Comunicación</strong> · AAC</p>
+          <p><strong>Mi progreso</strong> · stars and progress · <strong>Crear palabra</strong> · custom cards · <strong>Juegos en casa</strong> · screen-free play</p>
+          <p><strong>Ejercicios del libro</strong> · trazos, sílabas, cuento · <strong>Nacho</strong> · lectura complementaria</p>
+        </div>
+        <div>
+          <p><strong>Panel padres</strong> · routine and log · <strong>Ajustes</strong> · accessibility · <strong>Respaldo</strong> · export/import/print</p>
+        </div>
+      </div>
+      <div class="sesion-box">
+        <strong>🧭 Recuerda:</strong> sesiones cortas, un objetivo, pausas y celebración. / Remember: short sessions, one goal, breaks and celebration.
+      </div>
+      </div>
+    </section>
+
+    <!-- MANUAL -->
+    <section id="view-manual" class="view oculto">
+      <div class="card">
+        <h2>❓ Guía rápida</h2>
+        <ol style="line-height:1.8">
+          <li>Elige <strong>Practicar</strong> y usa sesiones cortas de 5 a 10 minutos.</li>
+          <li>Presiona la tarjeta para escuchar. Usa <strong>lento</strong> si el niño necesita.</li>
+          <li>Arma las sílabas y escribe. Cada logro gana una estrella.</li>
+          <li>Si hay frustración, cambia de modo o toma una pausa. La predictibilidad ayuda.</li>
+          <li>Usa <strong>Comunicación</strong> para peticiones básicas y <strong>Rutina visual</strong> en Panel padres.</li>
+        </ol>
+
+        <h3>Recomendaciones para autismo</h3>
+        <ul style="line-height:1.7">
+          <li>Menos estímulos: evita distracciones durante la sesión.</li>
+          <li>Instrucciones cortas y concretas.</li>
+          <li>Celebra respuestas alternativas: señal, gesto, tarjeta, mirada.</li>
+          <li>Las fotos familiares y objetos reales aumentan la motivación [1].</li>
+          <li>Este recurso es complementario; consulta con terapeuta/fonoaudiólogo para un plan individual [3][4].</li>
+        </ul>
+        <div class="row">
+          <button class="btn" id="btnIrInstrucciones">📘 Ver instrucciones completas</button>
+          <button class="btn" id="btnIrNacho">📚 Ver banco Nacho</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>💖 Créditos y novedades v5</h2>
+        <p><strong>Hecho por Frederick Josue Velasquez</strong></p>
+        <ul>
+          <li>Ajustes de accesibilidad: reducir movimiento, alto contraste, tamaño de texto, velocidad de voz y voz elegida.</li>
+          <li>Modo reconocer: tocar la imagen correcta en lugar de armar o escribir.</li>
+          <li>Sesión guiada de 5–10 minutos con pausa y fin, y recordatorio de guardar respaldo.</li>
+          <li>AAC ampliado con NO, MÁS, OTRO, FÚN, SIGUIENTE, YO, TÚ, PARA y CON.</li>
+          <li>Contenido completado: letras T/D/N/R/C/B/G/F/V, trabadas PL/FL/BLO/CLA/GLO/BRA/TR, y frases corregidas.</li>
+          <li>Instrucciones bilingües (español/inglés) y 48 oraciones para completar (22 generales + 26 de Nacho).</li>
+          <li>Banco Nacho: oraciones y contenidos del libro inicial y del segundo grado, como apoyo complementario.</li>
+          <li>Respaldo e importación JSON, impresión de rutina y protección de contenido personalizado.</li>
+        </ul>
+        <div class="row"><button class="btn" data-kofi>☕ Donar en Ko-fi</button></div>
+      </div>
+    </section>
+
+    <!-- AJUSTES -->
+    <section id="view-ajustes" class="view oculto">
+      <div class="card">
+        <h2>⚙️ Ajustes de accesibilidad</h2>
+        <p>Ajusta la app para que sea más cómoda para el niño. Los cambios se guardan en este dispositivo.</p>
+        <div style="display:grid;gap:12px">
+          <label style="display:flex;justify-content:space-between;gap:10px;align-items:center">
+            <span>Reducir movimiento y estímulos</span>
+            <input type="checkbox" id="ajustesReduce">
+          </label>
+          <label style="display:flex;justify-content:space-between;gap:10px;align-items:center">
+            <span>Alto contraste</span>
+            <input type="checkbox" id="ajustesContraste">
+          </label>
+          <label style="display:flex;justify-content:space-between;gap:10px;align-items:center">
+            <span>Sonido / voz</span>
+            <input type="checkbox" id="ajustesSonido">
+          </label>
+          <div>
+            <label for="ajustesTexto">Tamaño de texto</label>
+            <select id="ajustesTexto" style="width:100%">
+              <option value="normal">Normal</option>
+              <option value="grande">Grande</option>
+              <option value="muy-grande">Muy grande</option>
+            </select>
+          </div>
+          <div>
+            <label for="ajustesVelocidad">Velocidad de voz (global)</label>
+            <select id="ajustesVelocidad" style="width:100%">
+              <option value="0.7">Más lento</option>
+              <option value="0.85">Lento</option>
+              <option value="1" selected>Normal</option>
+              <option value="1.15">Un poco más rápido</option>
+            </select>
+          </div>
+          <div>
+            <label for="ajustesVoz">Voz (español)</label>
+            <select id="ajustesVoz" style="width:100%"></select>
+          </div>
+          <label style="display:flex;justify-content:space-between;gap:10px;align-items:center">
+            <span>Dar más tiempo antes de avanzar</span>
+            <input type="checkbox" id="ajustesEspera">
+          </label>
+          <label style="display:flex;justify-content:space-between;gap:10px;align-items:center">
+            <span>Modo fácil en el libro (2 opciones en los juegos)</span>
+            <input type="checkbox" id="ajustesFacil">
+          </label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="card" style="text-align:center">
+    <p><strong>Hecho por Frederick Josue Velasquez</strong><br>Made with ❤️ para niños y familias</p>
+    <button class="btn" data-kofi>☕ Donar en Ko-fi</button>
+  </footer>
+</div>
+
+<div id="guardadoAviso" class="oculto" role="status"></div>
+
+<!-- MODAL EMOJI -->
+<div class="modal oculto" id="emojiModal">
+  <div class="modal-box">
+    <h3>Elige un icono</h3>
+    <div class="emoji-grid" id="emojiGrid"></div>
+    <div class="row">
+      <button class="btn small" id="btnCloseEmoji">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL JUEGO -->
+<div class="modal oculto" id="juegoModal">
+  <div class="modal-box">
+    <h3 id="juegoTitle"></h3>
+    <div class="emoji-big" id="juegoIcon"></div>
+    <p id="juegoDesc"></p>
+    <p id="juegoSteps" style="text-align:left"></p>
+    <div class="row">
+      <button class="btn success" id="btnJuegoDone">✔ Completado hoy</button>
+      <button class="btn small" id="btnCloseJuego">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// -----------------------------------------------------------------------------
+//  DATOS BASE
+// -----------------------------------------------------------------------------
+const BASE = [
+  {bloque:'Vocales', palabra:'A',  silabas:['A'],  emoji:'🍎', frase:'A es para ardilla.'},
+  {bloque:'Vocales', palabra:'E',  silabas:['E'],  emoji:'🥚', frase:'E es para elefante.'},
+  {bloque:'Vocales', palabra:'I',  silabas:['I'],  emoji:'🍇', frase:'I es para iglú.'},
+  {bloque:'Vocales', palabra:'O',  silabas:['O'],  emoji:'🍊', frase:'O es para oso.'},
+  {bloque:'Vocales', palabra:'U',  silabas:['U'],  emoji:'🐸', frase:'U es para uva.'},
+
+  {bloque:'Letra M', palabra:'MA', silabas:['MA'], emoji:'🐑', frase:'Ma, mamá.'},
+  {bloque:'Letra M', palabra:'ME', silabas:['ME'], emoji:'🥛', frase:'Me gusta la leche.'},
+  {bloque:'Letra M', palabra:'MI', silabas:['MI'], emoji:'🤲', frase:'Mi, mano.'},
+  {bloque:'Letra M', palabra:'MO', silabas:['MO'], emoji:'🐒', frase:'Mo, monito.'},
+  {bloque:'Letra M', palabra:'MU', silabas:['MU'], emoji:'🐭', frase:'Mu, ratón.'},
+
+  {bloque:'Letra P', palabra:'PA', silabas:['PA'], emoji:'🐱', frase:'Pa, pato.'},
+  {bloque:'Letra P', palabra:'PE', silabas:['PE'], emoji:'🔥', frase:'Pe, fuego.'},
+  {bloque:'Letra P', palabra:'PI', silabas:['PI'], emoji:'🥧', frase:'Pi, pastel.'},
+  {bloque:'Letra P', palabra:'PO', silabas:['PO'], emoji:'🫐', frase:'Po, arándano.'},
+  {bloque:'Letra P', palabra:'PU', silabas:['PU'], emoji:'👊', frase:'Pu, puño.'},
+
+  {bloque:'Letra S', palabra:'SA', silabas:['SA'], emoji:'🐸', frase:'Sa, sapo.'},
+  {bloque:'Letra S', palabra:'SE', silabas:['SE'], emoji:'🏃', frase:'Se, correr.'},
+  {bloque:'Letra S', palabra:'SI', silabas:['SI'], emoji:'🤲', frase:'Si, sí.'},
+  {bloque:'Letra S', palabra:'SO', silabas:['SO'], emoji:'☀️', frase:'So, sol.'},
+  {bloque:'Letra S', palabra:'SU', silabas:['SU'], emoji:'🌊', frase:'Su, mar.'},
+
+  {bloque:'Letra L', palabra:'LA', silabas:['LA'], emoji:'👟', frase:'La, zapato.'},
+  {bloque:'Letra L', palabra:'LE', silabas:['LE'], emoji:'🥛', frase:'Le, leche.'},
+  {bloque:'Letra L', palabra:'LI', silabas:['LI'], emoji:'🎈', frase:'Li, globo.'},
+  {bloque:'Letra L', palabra:'LO', silabas:['LO'], emoji:'🔊', frase:'Lo, sonido.'},
+  {bloque:'Letra L', palabra:'LU', silabas:['LU'], emoji:'🌙', frase:'Lu, luna.'},
+
+  {bloque:'Letra T', palabra:'TA', silabas:['TA'], emoji:'🐱', frase:'Ta, gato.'},
+  {bloque:'Letra T', palabra:'TE', silabas:['TE'], emoji:'☕', frase:'Te, té.'},
+  {bloque:'Letra T', palabra:'TI', silabas:['TI'], emoji:'🐯', frase:'Ti, tigre.'},
+  {bloque:'Letra T', palabra:'TO', silabas:['TO'], emoji:'🍅', frase:'To, tomate.'},
+  {bloque:'Letra T', palabra:'TU', silabas:['TU'], emoji:'🐤', frase:'Tu, tú.'},
+
+  {bloque:'Letra D', palabra:'DA', silabas:['DA'], emoji:'🦶', frase:'Da, dedo.'},
+  {bloque:'Letra D', palabra:'DE', silabas:['DE'], emoji:'🦷', frase:'De, diente.'},
+  {bloque:'Letra D', palabra:'DI', silabas:['DI'], emoji:'🦕', frase:'Di, dinosaurio.'},
+  {bloque:'Letra D', palabra:'DO', silabas:['DO'], emoji:'🍪', frase:'Do, dona.'},
+  {bloque:'Letra D', palabra:'DU', silabas:['DU'], emoji:'🦆', frase:'Du, ducha.'},
+
+  {bloque:'Letra N', palabra:'NA', silabas:['NA'], emoji:'🎵', frase:'Na, nana.'},
+  {bloque:'Letra N', palabra:'NE', silabas:['NE'], emoji:'🌙', frase:'Ne, neblina.'},
+  {bloque:'Letra N', palabra:'NI', silabas:['NI'], emoji:'🍊', frase:'Ni, naranja.'},
+  {bloque:'Letra N', palabra:'NO', silabas:['NO'], emoji:'🌰', frase:'No, nueve.'},
+  {bloque:'Letra N', palabra:'NU', silabas:['NU'], emoji:'🐜', frase:'Nu, nutria.'},
+
+  {bloque:'Letra R', palabra:'RA', silabas:['RA'], emoji:'🦀', frase:'Ra, rata.'},
+  {bloque:'Letra R', palabra:'RE', silabas:['RE'], emoji:'🐟', frase:'Re, red.'},
+  {bloque:'Letra R', palabra:'RI', silabas:['RI'], emoji:'🌵', frase:'Ri, risa.'},
+  {bloque:'Letra R', palabra:'RO', silabas:['RO'], emoji:'🍎', frase:'Ro, rojo.'},
+  {bloque:'Letra R', palabra:'RU', silabas:['RU'], emoji:'🌻', frase:'Ru, rulo.'},
+
+  {bloque:'Letra C', palabra:'CA', silabas:['CA'], emoji:'🏠', frase:'Ca, casa.'},
+  {bloque:'Letra C', palabra:'CE', silabas:['CE'], emoji:'⚓', frase:'Ce, cetro.'},
+  {bloque:'Letra C', palabra:'CI', silabas:['CI'], emoji:'🎺', frase:'Ci, ciruela.'},
+  {bloque:'Letra C', palabra:'CO', silabas:['CO'], emoji:'🥛', frase:'Co, coco.'},
+  {bloque:'Letra C', palabra:'CU', silabas:['CU'], emoji:'🐻', frase:'Cu, cucaracha.'},
+
+  {bloque:'Letra B', palabra:'BA', silabas:['BA'], emoji:'🐝', frase:'Ba, barco.'},
+  {bloque:'Letra B', palabra:'BE', silabas:['BE'], emoji:'🐻', frase:'Be, beso.'},
+  {bloque:'Letra B', palabra:'BI', silabas:['BI'], emoji:'🐬', frase:'Bi, bicicleta.'},
+  {bloque:'Letra B', palabra:'BO', silabas:['BO'], emoji:'🥁', frase:'Bo, botella.'},
+  {bloque:'Letra B', palabra:'BU', silabas:['BU'], emoji:'🦅', frase:'Bu, buitre.'},
+
+  {bloque:'Letra G', palabra:'GA', silabas:['GA'], emoji:'🐘', frase:'Ga, gato.'},
+  {bloque:'Letra G', palabra:'GE', silabas:['GE'], emoji:'🏠', frase:'Ge, gema.'},
+  {bloque:'Letra G', palabra:'GI', silabas:['GI'], emoji:'🎁', frase:'Gi, gigante.'},
+  {bloque:'Letra G', palabra:'GO', silabas:['GO'], emoji:'🍇', frase:'Go, gol.'},
+  {bloque:'Letra G', palabra:'GU', silabas:['GU'], emoji:'🦎', frase:'Gu, guitarra.'},
+
+  {bloque:'Letra F', palabra:'FA', silabas:['FA'], emoji:'📖', frase:'Fa, fábula.'},
+  {bloque:'Letra F', palabra:'FE', silabas:['FE'], emoji:'🌾', frase:'Fe, leche.'},
+  {bloque:'Letra F', palabra:'FI', silabas:['FI'], emoji:'🎻', frase:'Fi, fiesta.'},
+  {bloque:'Letra F', palabra:'FO', silabas:['FO'], emoji:'🐋', frase:'Fo, foca.'},
+  {bloque:'Letra F', palabra:'FU', silabas:['FU'], emoji:'🍄', frase:'Fu, función.'},
+
+  {bloque:'Letra V', palabra:'VA', silabas:['VA'], emoji:'🐍', frase:'Va, vaca.'},
+  {bloque:'Letra V', palabra:'VE', silabas:['VE'], emoji:'🌵', frase:'Ve, veleta.'},
+  {bloque:'Letra V', palabra:'VI', silabas:['VI'], emoji:'🍷', frase:'Vi, visón.'},
+  {bloque:'Letra V', palabra:'VO', silabas:['VO'], emoji:'🍌', frase:'Vo, voz.'},
+  {bloque:'Letra V', palabra:'VU', silabas:['VU'], emoji:'🦄', frase:'Vu, vuelta.'},
+
+  {bloque:'Trabadas', palabra:'PL', silabas:['PL'], emoji:'🍽️', frase:'Plato.'},
+  {bloque:'Trabadas', palabra:'FL', silabas:['FL'], emoji:'🌸', frase:'Flor.'},
+  {bloque:'Trabadas', palabra:'PLATO', silabas:['PLA','TO'], emoji:'🍱', frase:'Plato.'},
+  {bloque:'Trabadas', palabra:'FLOR', silabas:['FLO','R'], emoji:'💐', frase:'Flor.'},
+  {bloque:'Trabadas', palabra:'BLOQUE', silabas:['BLO','QUE'], emoji:'📦', frase:'Bloque.'},
+  {bloque:'Trabadas', palabra:'CLAVO', silabas:['CLA','VO'], emoji:'🔧', frase:'Clavo.'},
+  {bloque:'Trabadas', palabra:'GLOBOS', silabas:['GLO','BOS'], emoji:'🎈', frase:'Globos.'},
+  {bloque:'Trabadas', palabra:'BRAZO', silabas:['BRA','ZO'], emoji:'💪', frase:'Brazo.'},
+  {bloque:'Trabadas', palabra:'TRAPEZIO', silabas:['TRA','PE','ZIO'], emoji:'🔺', frase:'Trapecio.'}
+];
+
+const ORACIONES = [
+  {emoji:'❤️', inicio:'Mi mamá me ', fin:'.', correcta:'AMA',    opciones:['AMA','SOPA','LUNA'],  completa:'Mi mamá me ama.'},
+  {emoji:'🍲', inicio:'Toma la ',   fin:' caliente.', correcta:'SOPA',   opciones:['PELOTA','SOPA','DEDO'], completa:'Toma la sopa caliente.'},
+  {emoji:'🤝', inicio:'Dame la ',   fin:'.',          correcta:'MANO',   opciones:['MANO','UVA','ISLA'], completa:'Dame la mano.'},
+  {emoji:'🛏️', inicio:'Vamos a dormir a la ', fin:'.', correcta:'CAMA',   opciones:['CASA','CAMA','NUBE'], completa:'Vamos a dormir a la cama.'},
+  {emoji:'🧀', inicio:'El ratón come ', fin:'.',     correcta:'QUESO',  opciones:['QUESO','BOTA','CARRO'], completa:'El ratón come queso.'},
+  {emoji:'💧', inicio:'Yo quiero ', fin:'.',        correcta:'AGUA',   opciones:['AGUA','PAN','LIBRO'],   completa:'Yo quiero agua.'},
+  {emoji:'⚽', inicio:'Quiero la ', fin:'.',          correcta:'PELOTA', opciones:['PELOTA','SOPA','LECHE'], completa:'Quiero la pelota.'},
+  {emoji:'🚽', inicio:'Necesito ir al ', fin:'.',   correcta:'BAÑO',   opciones:['BAÑO','PARQUE','CIELO'], completa:'Necesito ir al baño.'},
+  {emoji:'🚫', inicio:'No quiero la ', fin:'.', correcta:'PELOTA', opciones:['PELOTA','AGUA','PAN'], completa:'No quiero la pelota.'},
+  {emoji:'➕', inicio:'Quiero más ', fin:'.', correcta:'AGUA', opciones:['AGUA','PAN','LECHE'], completa:'Quiero más agua.'},
+  {emoji:'🆘', inicio:'Necesito ', fin:'.', correcta:'AYUDA', opciones:['AYUDA','BAÑO','LUNA'], completa:'Necesito ayuda.'},
+  {emoji:'🥛', inicio:'Yo quiero ', fin:'.', correcta:'LECHE', opciones:['LECHE','PAN','AGUA'], completa:'Yo quiero leche.'},
+  {emoji:'🍞', inicio:'Quiero el ', fin:'.', correcta:'PAN', opciones:['PAN','LECHE','SOPA'], completa:'Quiero el pan.'},
+  {emoji:'🍓', inicio:'La ', fin:' está roja.', correcta:'FRESA', opciones:['FRESA','BANANA','PERA'], completa:'La fresa está roja.'},
+  {emoji:'📖', inicio:'Dame el ', fin:'.', correcta:'LIBRO', opciones:['LIBRO','LÁPIZ','CASA'], completa:'Dame el libro.'},
+  {emoji:'🏠', inicio:'Vamos a la ', fin:'.', correcta:'CASA', opciones:['CASA','CAMA','BAÑO'], completa:'Vamos a la casa.'},
+  {emoji:'🧸', inicio:'Me gusta mi ', fin:'.', correcta:'JUGUETE', opciones:['JUGUETE','LIBRO','PELOTA'], completa:'Me gusta mi juguete.'},
+  {emoji:'🙏', inicio:'Gracias por ', fin:'.', correcta:'AYUDARME', opciones:['AYUDARME','COMER','DORMIR'], completa:'Gracias por ayudarme.'},
+  {emoji:'😴', inicio:'Es hora de ', fin:'.', correcta:'DORMIR', opciones:['DORMIR','COMER','JUGAR'], completa:'Es hora de dormir.'},
+  {emoji:'🚗', inicio:'El ', fin:' está en la calle.', correcta:'CARRO', opciones:['CARRO','PERRO','GATO'], completa:'El carro está en la calle.'},
+  {emoji:'🐶', inicio:'El ', fin:' está en la casa.', correcta:'PERRO', opciones:['PERRO','GATO','CARRO'], completa:'El perro está en la casa.'},
+  {emoji:'🧼', inicio:'Nos lavamos las ', fin:'.', correcta:'MANOS', opciones:['MANOS','PIENSAS','OJOS'], completa:'Nos lavamos las manos.'},
+  {emoji:'❤️', inicio:'Mi papá ama a ', fin:'.', correcta:'MAMÁ', opciones:['MAMÁ','PAPÁ','OSO'], completa:'Mi papá ama a mamá.'},
+  {emoji:'🐻', inicio:'Mi oso se ', fin:'.', correcta:'ASOMA', opciones:['ASOMA','COME','CORRE'], completa:'Mi oso se asoma.'},
+  {emoji:'🪑', inicio:'Esa mesa sí ', fin:'.', correcta:'PESA', opciones:['PESA','CASA','LECHE'], completa:'Esa mesa sí pesa.'},
+  {emoji:'🧒', inicio:'Mi mamá ', fin:' a su nene.', correcta:'MIMA', opciones:['MIMA','CANTA','CORRE'], completa:'Mi mamá mima a su nene.'},
+  {emoji:'🧔', inicio:'Mi papá no se ', fin:'.', correcta:'APENA', opciones:['APENA','ASOMA','CORRE'], completa:'Mi papá no se apena.'},
+  {emoji:'🦆', inicio:'Mamita, mamita, ese pato ', fin:' tomate.', correcta:'COME', opciones:['COME','VIVE','CORRE'], completa:'Mamita, mamita, ese pato come tomate.'},
+  {emoji:'🧴', inicio:'Mi papá me ', fin:' pomada.', correcta:'PONE', opciones:['PONE','DAME','TOMA'], completa:'Mi papá me pone pomada.'},
+  {emoji:'🩹', inicio:'Esa pomada ', fin:' mi dedo.', correcta:'SANA', opciones:['SANA','TOMA','PONE'], completa:'Esa pomada sana mi dedo.'},
+  {emoji:'🕊️', inicio:'La paloma ', fin:' su nido.', correcta:'TAPA', opciones:['TAPA','CORRE','VIVE'], completa:'La paloma tapa su nido.'},
+  {emoji:'🐫', inicio:'La mula ', fin:' de la carreta.', correcta:'TIRA', opciones:['TIRA','COME','CORRE'], completa:'La mula tira de la carreta.'},
+  {emoji:'👩‍🌾', inicio:'Mi mamá ', fin:' mi camisa rota.', correcta:'COSE', opciones:['COSE','LAVA','CORRE'], completa:'Mi mamá cose mi camisa rota.'},
+  {emoji:'🕷️', inicio:'La araña ', fin:' a la rama.', correcta:'CORRE', opciones:['CORRE','TAPA','DAME'], completa:'La araña corre a la rama.'},
+  {emoji:'🕯️', inicio:'La vela ', fin:' la sala.', correcta:'ILUMINA', opciones:['ILUMINA','COME','CORRE'], completa:'La vela ilumina la sala.'},
+  {emoji:'🐂', inicio:'Mi burro no ', fin:' nada.', correcta:'SABE', opciones:['SABE','COME','CORRE'], completa:'Mi burro no sabe nada.'},
+  {emoji:'🐺', inicio:'Ese lobo ', fin:' mi bata.', correcta:'DAÑÓ', opciones:['DAÑÓ','COME','CORRE'], completa:'Ese lobo dañó mi bata.'},
+  {emoji:'🎈', inicio:'Mi yoyo ya ', fin:'.', correcta:'SUBE', opciones:['SUBE','COME','CORRE'], completa:'Mi yoyo ya sube.'},
+  {emoji:'🔧', inicio:'Felipe ', fin:' su hamaca.', correcta:'CUIDA', opciones:['CUIDA','COME','CORRE'], completa:'Felipe cuida su hamaca.'},
+  {emoji:'🆘', inicio:'Hugo ', fin:' a ese herido.', correcta:'AYUDA', opciones:['AYUDA','CORRE','COME'], completa:'Hugo ayuda a ese herido.'},
+  {emoji:'📖', inicio:'Yo ', fin:' un libro.', correcta:'LEO', opciones:['LEO','LEES','LEAN'], completa:'Yo leo un libro.'},
+  {emoji:'👦', inicio:'Tú ', fin:' un libro.', correcta:'LEES', opciones:['LEO','LEES','LEAN'], completa:'Tú lees un libro.'},
+  {emoji:'👨', inicio:'Él ', fin:' un libro.', correcta:'LEE', opciones:['LEO','LEES','LEE'], completa:'Él lee un libro.'},
+  {emoji:'👩', inicio:'Ella ', fin:' un libro.', correcta:'LEE', opciones:['LEO','LEES','LEE'], completa:'Ella lee un libro.'},
+  {emoji:'🐦', inicio:'Una mañana mi primo llegó y a los pajaritos los ', fin:'.', correcta:'ENCERRÓ', opciones:['ENCERRÓ','ENCERRO','VOLAR'], completa:'Una mañana mi primo llegó y a los pajaritos los encerró.'},
+  {emoji:'🐦', inicio:'¡Pobres pajaritos! No podían estar en una jaula sin poder ', fin:'.', correcta:'VOLAR', opciones:['VOLAR','COMER','CORRE'], completa:'¡Pobres pajaritos! No podían estar en una jaula sin poder volar.'},
+  {emoji:'🚰', inicio:'El agua y el gas son ', fin:' en todos los lugares.', correcta:'NECESARIOS', opciones:['NECESARIOS','DIVERTIDOS','GRANDES'], completa:'El agua y el gas son necesarios en todos los lugares.'},
+  {emoji:'🧾', inicio:'Papá paga los ', fin:' del agua y del gas.', correcta:'RECIBOS', opciones:['RECIBOS','JUGOS','PAN'], completa:'Papá paga los recibos del agua y del gas.'}
+];
+
+// Banco de contenidos breves inspirados en la Cartilla Nacho / Nacho Lee.
+// No sustituye el libro; sirve de apoyo para leer y hablar.
+const NACHO1 = [
+  'Mi papá ama a mamá.',
+  'Mi papá ama a Pipo.',
+  'Mi papá me mima.',
+  'Mi papá me ama.',
+  'Mi mamá ama a papá.',
+  'Amo a papá.',
+  'Amo a mamá.',
+  'Mi oso se asoma.',
+  'Esa mesa sí pesa.',
+  'Ese oso pisa mi masa.',
+  'Mi mamá asa esa masa.',
+  'Mamá puso mi sopa.',
+  'Papá pasa mi mesa paso a paso.',
+  'Mi mula pasa a la loma.',
+  'Mi mamá sale a la loma.',
+  'Papá pela ese palo.',
+  'La paloma sale sola a la loma.',
+  'Esa nena me anima.',
+  'La mona lame mi mano.',
+  'Mi mamá mima a su nene.',
+  'Mi papá no se apena.',
+  'Ese enano no me anima, no sana mi mano.',
+  'Tu nena tapa la tina.',
+  'Mi nene toma su sopa.',
+  'Mi patio no teme a ese mono.',
+  'Su moto sí pita.',
+  'Mamita, mamita, ese pato come tomate.',
+  'Mi papá me pone pomada.',
+  'Esa pomada sana mi dedo.',
+  'Tu pato nada de lado.',
+  'La paloma tapa su nido.',
+  'Esa dama me saluda.',
+  'Mi papá toma las monedas de la mesa.',
+  'Ese toro me mira.',
+  'Mi nena toma tetera.',
+  'Dame una pera madura.',
+  'La mesa era de madera dura.',
+  'Ese loro come pera madura.',
+  'Dale ese ramo a mamá.',
+  'Ese perro sale de su perrera.',
+  'Mi papá corre rápido.',
+  'Me da risa esa rana.',
+  'Corre, perrito, saluda a tu amo.',
+  'La mula tira de la carreta.',
+  'Mi mamá cose mi camisa rota.',
+  'Tu perro corre a mi lado.',
+  'Dame ese caramelo de coco.',
+  'Ese médico cura mi cara.',
+  'Mira mi saco de paja.',
+  'La araña corre a la rama.',
+  'La nena adora a su muñeca.',
+  'No dejes mi moño de seda.',
+  'Mañana comeré piña.',
+  'Esa señora pone un mono a mi muñeca cada mañana.',
+  'La señorita visita mi casa.',
+  'Mi mamá lava la ropa.',
+  'Corre, pájaro, dame tu cola.',
+  'Ese niño toma avena.',
+  'La vela ilumina la sala.',
+  'Mi burro no sabe nada.',
+  'Una nena barre la basura.',
+  'Ese bobo no come banano.',
+  'Ese lobo dañó mi bata.',
+  'Sube, sube a esa nube.',
+  'Mi yoyo ya sube.',
+  'Felipe cuida su hamaca.',
+  'Hugo ayuda a ese herido.',
+  'Ese helado sabe rico.',
+  'Ahorra dinero ahora.'
+];
+
+const NACHO1_PALABRAS = [
+  'anillo','aro','araña','elefante','enano','escoba','iglesia','isla','imán','ojo','olla','oso','uña','uva','uno'
+];
+
+const NACHO2 = [
+  {texto:'Yo leo un libro.', tipo:'frase'},
+  {texto:'Tú lees un libro.', tipo:'frase'},
+  {texto:'Él lee un libro.', tipo:'frase'},
+  {texto:'Ella lee un libro.', tipo:'frase'},
+  {texto:'Nosotros leemos un libro.', tipo:'frase'},
+  {texto:'Ustedes leen un libro.', tipo:'frase'},
+  {texto:'Ellos leen un libro.', tipo:'frase'},
+  {texto:'Una mañana mi primo llegó y a los pajaritos los encerró.', tipo:'frase'},
+  {texto:'¡Pobres pajaritos! No podían estar en una jaula sin poder volar.', tipo:'frase'},
+  {texto:'Era una vida amable y sencilla la suya.', tipo:'frase'},
+  {texto:'El agua y el gas son necesarios en todos los lugares.', tipo:'frase'},
+  {texto:'El agua nos da salud y nos calma la sed.', tipo:'frase'},
+  {texto:'Papá paga los recibos del agua y del gas.', tipo:'frase'},
+  {texto:'¿Cómo estás? ¡Muy bien!', tipo:'frase'},
+  {texto:'La maestra sonríe y tranquiliza a todos con palabras de aliento.', tipo:'frase'},
+  {texto:'Antes de la p, escribimos la m: ca, co, cu.', tipo:'concepto'},
+  {texto:'Escribe tres oraciones con lámpara, limpio y campana.', tipo:'concepto'},
+  {texto:'Los signos de interrogación son ¿ ? y los de admiración, ¡ !.', tipo:'concepto'},
+  {texto:'La oración es la unidad de sentido de un texto.', tipo:'concepto'},
+  {texto:'El dictado y el tesoro escondido: practica la ortografía y la escucha.', tipo:'concepto'},
+  {texto:'Los pronombres cambian el verbo: yo leo, tú lees, él/ella lee, nosotros leemos, ustedes/ellos leen.', tipo:'concepto'},
+  {texto:'Preguntas frecuentes: ¿Quién? ¿Qué? ¿Dónde? ¿Cuándo? ¿Cómo?', tipo:'concepto'},
+  {texto:'Fábulas, cuentos, trabalenguas, adivinanzas, rimas y personificación.', tipo:'concepto'}
+];
+
+const CAA = [
+  {texto:'YO QUIERO', emoji:'🙋'},
+  {texto:'DAME',      emoji:'🤲'},
+  {texto:'AGUA',      emoji:'💧'},
+  {texto:'SOPA',      emoji:'🍲'},
+  {texto:'LECHE',     emoji:'🥛'},
+  {texto:'PAN',       emoji:'🍞'},
+  {texto:'BANANA',    emoji:'🍌'},
+  {texto:'FRESA',     emoji:'🍓'},
+  {texto:'PELOTA',    emoji:'⚽'},
+  {texto:'LIBRO',     emoji:'📖'},
+  {texto:'BAÑO',      emoji:'🚽'},
+  {texto:'AYUDA',     emoji:'🆘'},
+  {texto:'GRACIAS',   emoji:'🙏'},
+  {texto:'ADIOS',     emoji:'👋'},
+  {texto:'CAMA',      emoji:'🛏️'},
+  {texto:'DUERMO',    emoji:'😴'},
+  {texto:'NO',        emoji:'🚫'},
+  {texto:'MÁS',       emoji:'➕'},
+  {texto:'OTRO',      emoji:'🔄'},
+  {texto:'FÚN',       emoji:'🤲'},
+  {texto:'SIGUIENTE', emoji:'⏭️'},
+  {texto:'YO',        emoji:'🙂'},
+  {texto:'TÚ',        emoji:'👤'},
+  {texto:'PARA',      emoji:'🎯'},
+  {texto:'CON',       emoji:'🤝'}
+];
+
+const JUEGOS = [
+  {id:'memoria',  icon:'♟️', title:'Memoria con objetos',        desc:'Pon objetos familiares y busca el mismo.',          steps:'1. Pon 3 objetos. <br>2. Di el nombre. <br>3. El niño elige. <br>4. Repite.'},
+  {id:'tesoro',   icon:'🔍', title:'Búsqueda del tesoro',        desc:'Esconde un objeto y ayúdalo a encontrarlo con pistas simples.', steps:'1. Esconde pelota. <br>2. Dile: busca pelota. <br>3. Señala. <br>4. Celebra.'},
+  {id:'simon',    icon:'🎯', title:'Simón dice con sílabas',    desc:'Simón dice una sílaba y todos la repiten.',           steps:'1. Simón dice PA. <br>2. Repiten PA. <br>3. Cambia a ME. <br>4. Premia.'},
+  {id:'cuento',   icon:'📚', title:'Cuento por turnos',          desc:'Cada persona agrega una palabra o sílaba al cuento.', steps:'1. Comienza: era una vez. <br>2. El niño agrega sílaba. <br>3. Tú agregas palabra. <br>4. Termina feliz.'},
+  {id:'dibujo',   icon:'🎨', title:'Dibujo de familia',         desc:'Dibujen juntos y nombren a cada persona.',        steps:'1. Dibuja cabeza. <br>2. Añade papá, mamá. <br>3. Nombra. <br>4. Muestra.'},
+  {id:'colores',  icon:'🎨', title:'Clasifica colores',          desc:'Separa objetos rojos y azules.',                    steps:'1. Toma dos cajas. <br>2. Di rojo. <br>3. El niño pone objeto. <br>4. Repite azul.'},
+  {id:'conteo',   icon:'🍽️',title:'Conteo de mesa',            desc:'Cuenta platos y tazas usando objetos reales.',      steps:'1. Pon 1 plato. <br>2. Di uno. <br>3. Pon 2. <br>4. Repite hasta 5.'},
+  {id:'rutina',   icon:'🌅', title:'Rutina visual',              desc:'Crea 4 pasos de una rutina y márcales.',           steps:'1. Paso: cepillarse. <br>2. Paso: bañarse. <br>3. Paso: vestirse. <br>4. Paso: desayunar.'}
+];
+
+const EMOJIS = [
+  '🍎','🍌','🍐','🍓','🍅','🍞','🍲','🥛','💧','🧃','🏠','🛏️','🪑','🚗','⚽','📖',
+  '☀️','🌙','🌸','🎈','✋','👄','👩','👨','👧','👦','👵','👴','🐶','🐱','🐻','🐸','🦆','🐄','🚽','🧸','🎂','🍦'
+];
+
+const NIVELES = [
+  {id:'1', nombre:'1 · Vocales', bloques:['Vocales']},
+  {id:'2', nombre:'2 · M + Vocales', bloques:['Vocales','Letra M']},
+  {id:'3', nombre:'3 · P + Vocales', bloques:['Vocales','Letra P']},
+  {id:'4', nombre:'4 · S + Vocales', bloques:['Vocales','Letra S']},
+  {id:'5', nombre:'5 · L + Vocales', bloques:['Vocales','Letra L']},
+  {id:'6', nombre:'6 · Otras letras', bloques:['Letra T','Letra D','Letra N','Letra R','Letra C','Letra B','Letra G','Letra F','Letra V']},
+  {id:'7', nombre:'7 · Trabadas', bloques:['Trabadas']},
+  {id:'8', nombre:'8 · Mis palabras', bloques:['Mis Palabras']},
+  {id:'todas', nombre:'Todas', bloques:['*']}
+];
+
+// -----------------------------------------------------------------------------
+//  ESTADO Y LOCAL STORAGE
+// -----------------------------------------------------------------------------
+let customWords = JSON.parse(localStorage.getItem('taller_custom_v4') || '[]').map(w => ({...w, id: w.id || (w.bloque + '|' + w.palabra)}));
+let fotos       = JSON.parse(localStorage.getItem('taller_fotos_v4')  || '{}');
+let dominadas   = JSON.parse(localStorage.getItem('taller_dominadas_v4') || '[]');
+let padre       = JSON.parse(localStorage.getItem('taller_padres_v4') || '{"rutina":[],"log":[],"juegosHoy":[]}');
+let ajustes     = JSON.parse(localStorage.getItem('taller_ajustes_v4') || '{"reduce":false,"texto":"normal","contraste":false,"sonido":true,"voz":"","velocidad":"1","espera":false}');
+let modoActual  = localStorage.getItem('taller_modo_v4') || 'producir';
+
+if(!padre.rutina)   padre.rutina   = [];
+if(!padre.log)      padre.log      = [];
+if(!padre.juegosHoy)padre.juegosHoy= [];
+
+let selectedNivel   = '1';
+let selectedBloque  = 'Todos';
+let idx             = 0;
+let assembled       = [];
+let pistas          = 0;
+let current         = null;
+let oracionIdx      = 0;
+let caaWords        = [];
+let audioURL        = null;
+let logType         = 'Logro';
+
+// Helper to build the full word list (BASE + custom)
+function wordsAll(){
+  return BASE.concat(customWords).map(w => ({
+    ...w,
+    id: w.id || (w.bloque + '|' + w.palabra)
+  }));
+}
+let words = wordsAll();
+
+// -----------------------------------------------------------------------------
+//  GUARDADO EN LOCAL STORAGE
+// -----------------------------------------------------------------------------
+function avisarGuardado(mensaje){
+  const a = $('guardadoAviso');
+  if(!a) return;
+  a.textContent = mensaje;
+  a.classList.remove('oculto');
+  clearTimeout(avisarGuardado._t);
+  avisarGuardado._t = setTimeout(()=>a.classList.add('oculto'), 7000);
+}
+function guardar(clave, datos){
+  try{
+    localStorage.setItem(clave, JSON.stringify(datos));
+  }catch(e){
+    avisarGuardado('No se pudo guardar: el espacio del navegador está lleno. Exporta un respaldo o usa menos fotos.');
+  }
+}
+function saveWords()   { guardar('taller_custom_v4', customWords); }
+function saveFotos()   { guardar('taller_fotos_v4',  fotos); }
+function saveDominadas(){ guardar('taller_dominadas_v4', dominadas); }
+function savePadre()   { guardar('taller_padres_v4', padre); }
+
+// -----------------------------------------------------------------------------
+//  UTILIDADES COMUNES
+// -----------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function vozElegida(){
+  if(!('speechSynthesis' in window)) return null;
+  if(ajustes.voz){
+    const v = window.speechSynthesis.getVoices().find(v => v.name === ajustes.voz);
+    if(v) return v;
+  }
+  const voces = window.speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith('es'));
+  return voces.find(v => /female|mujer|child|niñ|ella/i.test(v.name)) || voces[0] || null;
+}
+function poblarVozes(){
+  const sel = $('ajustesVoz');
+  if(!sel || !('speechSynthesis' in window)) return;
+  const voces = window.speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith('es'));
+  const actual = sel.value;
+  sel.innerHTML = '<option value="">Automática (español)</option>' +
+    voces.map(v => `<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('');
+  if(actual) sel.value = actual;
+}
+function speak(texto, rate = 0.95){
+  if(!ajustes.sonido){
+    if('speechSynthesis' in window) window.speechSynthesis.cancel();
+    return;
+  }
+  if(!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(texto);
+  u.lang = 'es-ES';
+  u.rate = (rate || 0.95) * (parseFloat(ajustes.velocidad) || 1);
+  const v = vozElegida();
+  if(v) u.voice = v;
+  window.speechSynthesis.speak(u);
+}
+if('speechSynthesis' in window){
+  poblarVozes();
+  window.speechSynthesis.onvoiceschanged = poblarVozes;
+}
+
+function shuffle(arr){
+  return arr.sort(() => Math.random() - 0.5);
+}
+
+/* Cambia de vista y actualiza el encabezado */
+function show(view){
+  document.querySelectorAll('.view').forEach(v => v.classList.add('oculto'));
+  const el = $(`view-${view}`);
+  if(el) el.classList.remove('oculto');
+
+  // Ocultar la barra superior sólo en la pantalla de inicio
+  $('topbar').classList.toggle('oculto', view === 'inicio');
+
+  const names = {
+    practicar:'Practicar',
+    oraciones:'Completar frases',
+    caa:'Comunicación',
+    progreso:'Progreso',
+    palabras:'Crear palabra',
+    juegos:'Juegos en casa',
+    padres:'Panel padres',
+    libro:'Ejercicios del libro',
+    nacho:'Nacho',
+    instrucciones:'Instrucciones',
+    manual:'Guía',
+    ajustes:'Ajustes'
+  };
+  $('topTitle').textContent = names[view] || 'Inicio';
+
+  // Actualizamos la vista cuando sea necesario
+  if(view === 'practicar')   { renderChips();   renderCurrent(); }
+  if(view === 'progreso')    { renderProgreso(); }
+  if(view === 'juegos')      { renderJuegos();   }
+  if(view === 'padres')      { renderPadres();   }
+
+  if(view === 'palabras')    { renderCustomGrid(); }
+  if(view === 'nacho')       { renderNacho();   }
+  if(view === 'libro')       { renderLibro();   }
+  if(view === 'ajustes')     { initAjustes(); }
+}
+
+/* Guarda una línea en el registro del panel de padres */
+function addPadreLog(type, nota){
+  const fecha = new Date().toLocaleDateString();
+  padre.log.unshift({type, nota, fecha});
+  padre.log = padre.log.slice(0,30);
+  savePadre();
+}
+
+/* Estadísticas globales (estrella y porcentaje) */
+function updateStats(){
+  const validas = dominadas.filter(id => words.some(w => w.id === id));
+  const total   = words.length || 1;
+  const pct     = Math.round((validas.length / total) * 100);
+
+  $('topStars').textContent    = validas.length;
+  $('homeStars').textContent   = validas.length;
+  $('topProgress').textContent = pct + '%';
+  $('homeProgress').textContent= pct + '%';
+
+  if($('progressInfo')){
+    $('progressInfo').textContent = `Palabras dominadas: ${validas.length} de ${words.length}`;
+  }
+}
+
+/* Efecto de confeti cuando se gana una estrella */
+function reward(){
+  if(ajustes.reduce) return;
+  for(let i = 0; i < 12; i++){
+    const d = document.createElement('div');
+    d.textContent = '⭐';
+    d.style.cssText = `
+      position:fixed;
+      font-size:${20 + Math.random()*20}px;
+      left:${Math.random()*100}vw;
+      top:${Math.random()*100}vh;
+      z-index:99;
+      pointer-events:none;
+      transition:transform 1s, opacity 1s;
+    `;
+    document.body.appendChild(d);
+    requestAnimationFrame(() => {
+      d.style.transform = `translateY(-120px) scale(${1.5 + Math.random()})`;
+      d.style.opacity   = '0';
+    });
+    setTimeout(() => d.remove(), 1000);
+  }
+}
+
+function retrasoAvance(){ return ajustes.espera ? 1800 : 900; }
+
+function aplicarAjustes(){
+  document.body.classList.toggle('reduce-motion', !!ajustes.reduce);
+  document.body.classList.toggle('contraste', !!ajustes.contraste);
+  document.body.classList.toggle('texto-grande', ajustes.texto === 'grande');
+  document.body.classList.toggle('texto-muy-grande', ajustes.texto === 'muy-grande');
+}
+
+function guardarAjustes(){
+  try{ localStorage.setItem('taller_ajustes_v4', JSON.stringify(ajustes)); }catch(e){}
+}
+
+const sesion = {activo:false, restante:0, total:0, pausado:false, id:null};
+
+function iniciarSesion(){
+  const mins = parseInt($('sesionMin').value, 10) || 10;
+  sesion.total = mins * 60;
+  sesion.restante = sesion.total;
+  sesion.activo = true;
+  sesion.pausado = false;
+  $('sesionBox').classList.remove('oculto');
+  $('btnSesionPausa').textContent = '⏸ Pausa';
+  idx = 0;
+  renderCurrent();
+  actualizarSesion();
+  clearInterval(sesion.id);
+  sesion.id = setInterval(()=>{
+    if(!sesion.activo || sesion.pausado) return;
+    sesion.restante--;
+    if(sesion.restante <= 0){
+      terminarSesion(true);
+      return;
+    }
+    actualizarSesion();
+  }, 1000);
+}
+
+function pausarSesion(){
+  if(!sesion.activo) return;
+  sesion.pausado = !sesion.pausado;
+  $('btnSesionPausa').textContent = sesion.pausado ? '▶️ Seguir' : '⏸ Pausa';
+}
+
+function actualizarSesion(){
+  const m = Math.floor(sesion.restante / 60);
+  const s = String(sesion.restante % 60).padStart(2,'0');
+  $('sesionTimer').textContent = `${m}:${s}`;
+  $('sesionFill').style.width = (sesion.total ? (sesion.restante / sesion.total) * 100 : 0) + '%';
+}
+
+function terminarSesion(auto){
+  if(!sesion.activo) return;
+  sesion.activo = false;
+  clearInterval(sesion.id);
+  sesion.id = null;
+  $('sesionBox').classList.add('oculto');
+  addPadreLog('Logro', auto ? 'Sesión completada' : 'Sesión terminada');
+  const fb = $('writeFeedback');
+  if(fb){
+    fb.textContent = auto ? '¡Sesión completada! ⭐' : 'Sesión terminada. ¡Buen trabajo!';
+    fb.style.color = 'var(--success)';
+  }
+}
+
+function renderRecon(){
+  const correct = (typeof current.emoji === 'string' && !current.emoji.startsWith('data:image')) ? current.emoji : '⭐';
+  const opciones = new Set([correct]);
+  const candidatos = words
+    .filter(w => w.id !== current.id && typeof w.emoji === 'string' && !w.emoji.startsWith('data:image'))
+    .map(w => w.emoji);
+  shuffle(candidatos);
+  candidatos.slice(0,3).forEach(e => opciones.add(e));
+  while(opciones.size < 4){
+    opciones.add(EMOJIS[Math.floor(Math.random()*EMOJIS.length)]);
+  }
+  const lista = shuffle([...opciones].slice(0,4));
+  const box = $('reconOptions');
+  box.innerHTML = '';
+  $('reconFeedback').textContent = '';
+  $('reconFeedback').style.color = '';
+  lista.forEach(em => {
+    const b = document.createElement('button');
+    b.className = 'caa-card';
+    b.setAttribute('aria-label', 'Imagen ' + em);
+    b.innerHTML = `<span>${esc(em)}</span><small>Toca aquí</small>`;
+    b.onclick = () => {
+      if(em === correct){
+        markDominada();
+        $('reconFeedback').textContent = '¡Muy bien! ⭐';
+        $('reconFeedback').style.color = 'var(--success)';
+        speak(current.palabra, 0.9);
+        setTimeout(()=>{
+          idx = (idx+1) % currentWords().length;
+          renderCurrent();
+        }, retrasoAvance());
+      }else{
+        $('reconFeedback').textContent = 'Intenta otra vez';
+        $('reconFeedback').style.color = 'var(--danger)';
+      }
+    };
+    box.appendChild(b);
+  });
+}
+
+function initAjustes(){
+  $('ajustesReduce').checked = !!ajustes.reduce;
+  $('ajustesContraste').checked = !!ajustes.contraste;
+  $('ajustesSonido').checked = !!ajustes.sonido;
+  $('ajustesTexto').value = ajustes.texto || 'normal';
+  $('ajustesVelocidad').value = ajustes.velocidad || '1';
+  $('ajustesEspera').checked = !!ajustes.espera;
+  $('ajustesFacil').checked = !!ajustes.facil;
+
+  $('ajustesReduce').onchange = e => { ajustes.reduce = e.target.checked; guardarAjustes(); aplicarAjustes(); };
+  $('ajustesContraste').onchange = e => { ajustes.contraste = e.target.checked; guardarAjustes(); aplicarAjustes(); };
+  $('ajustesSonido').onchange = e => { ajustes.sonido = e.target.checked; guardarAjustes(); };
+  $('ajustesTexto').onchange = e => { ajustes.texto = e.target.value; guardarAjustes(); aplicarAjustes(); };
+  $('ajustesVelocidad').onchange = e => { ajustes.velocidad = e.target.value; guardarAjustes(); };
+  $('ajustesEspera').onchange = e => { ajustes.espera = e.target.checked; guardarAjustes(); };
+  $('ajustesFacil').onchange  = e => { ajustes.facil  = e.target.checked; guardarAjustes(); renderLibro(); };
+  $('ajustesVoz').onchange = e => { ajustes.voz = e.target.value; guardarAjustes(); };
+
+  poblarVozes();
+  $('ajustesVoz').value = ajustes.voz || '';
+}
+
+function initModo(){
+  const sel = $('modoSelect');
+  if(sel) sel.value = modoActual;
+}
+
+function initRespaldo(){
+  $('btnExport').onclick = () => {
+    const data = {version:1, customWords, fotos, dominadas, padre, ajustes};
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'taller-respaldo.json';
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(url), 1000);
+  };
+
+  $('fileImport').onchange = e => {
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try{
+        const data = JSON.parse(reader.result);
+        if(!confirm('¿Reemplazar los datos actuales con el respaldo?')) return;
+        customWords = (Array.isArray(data.customWords) ? data.customWords : []).map(w => ({...w, id: w.id || (w.bloque + '|' + w.palabra)}));
+        fotos = data.fotos || {};
+        dominadas = Array.isArray(data.dominadas) ? data.dominadas : [];
+        padre = data.padre || {rutina:[], log:[], juegosHoy:[]};
+        if(!padre.rutina) padre.rutina = [];
+        if(!padre.log) padre.log = [];
+        if(!padre.juegosHoy) padre.juegosHoy = [];
+        ajustes = data.ajustes || ajustes;
+        selectedNivel = '1';
+        selectedBloque = 'Todos';
+        idx = 0;
+        words = wordsAll();
+        saveWords(); saveFotos(); saveDominadas(); savePadre(); guardarAjustes();
+        initAjustes(); initModo();
+        renderCustomGrid(); renderChips(); renderCurrent(); renderProgreso(); renderPadres(); renderJuegos(); updateStats(); aplicarAjustes();
+        alert('Respaldo importado.');
+      }catch(err){
+        alert('El archivo no es un respaldo válido.');
+      }
+      e.target.value = '';
+    };
+    reader.readAsText(file);
+  };
+
+  $('btnPrintRutina').onclick = () => {
+    const lineas = padre.rutina.map(p => `${p.done ? '✅' : '⬜'} ${p.txt}`).join('\n') || 'Sin pasos.';
+    const logs = padre.log.slice(0,20).map(l => `- [${l.fecha}] ${l.type}: ${l.nota}`).join('\n') || 'Sin registros.';
+    const win = window.open('', '_blank');
+    if(!win) return;
+    win.document.write(`<meta charset="utf-8"><title>Rutina visual</title><h2>Rutina visual</h2><pre>${esc(lineas)}</pre><h2>Registros recientes</h2><pre>${esc(logs)}</pre>`);
+    win.document.close();
+    win.focus();
+    win.print();
+  };
+}
+
+function initKofi(){
+  document.querySelectorAll('[data-kofi]').forEach(b => {
+    b.onclick = () => window.open('https://ko-fi.com/frederickvelasquez', '_blank', 'noopener');
+  });
+}
+
+/* Redimensiona y comprime una foto antes de guardarla */
+function compress(file, callback){
+  if(!file) return callback(null);
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onerror = () => callback(null);
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const max = 220;
+      let w = img.width, h = img.height;
+      if(w > h){
+        if(w > max){ h *= max / w; w = max; }
+      }else{
+        if(h > max){ w *= max / h; h = max; }
+      }
+      canvas.width = w;
+      canvas.height = h;
+      canvas.getContext('2d').drawImage(img,0,0,w,h);
+      callback(canvas.toDataURL('image/jpeg',0.8));
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+// -----------------------------------------------------------------------------
+//  FILTROS DE NIVEL / BLOQUE
+// -----------------------------------------------------------------------------
+function initLevels(){
+  const sel = $('nivelSelect');
+  sel.innerHTML = '';
+  NIVELES.forEach(n => {
+    const o = document.createElement('option');
+    o.value = n.id;
+    o.textContent = n.nombre;
+    if(n.id === selectedNivel) o.selected = true;
+    sel.appendChild(o);
+  });
+  sel.onchange = () => {
+    selectedNivel  = sel.value;
+    selectedBloque = 'Todos';
+    idx            = 0;
+    renderChips();
+    renderCurrent();
+  };
+}
+
+/* Palabras filtradas por nivel seleccionado */
+function nivelWords(){
+  const n = NIVELES.find(x => x.id === selectedNivel);
+  if(!n || n.bloques.includes('*')) return words;
+  return words.filter(w => n.bloques.includes(w.bloque));
+}
+
+/* Palabras filtradas por bloque (si se ha elegido) */
+function currentWords(){
+  let list = nivelWords();
+  if(selectedBloque !== 'Todos') list = list.filter(w => w.bloque === selectedBloque);
+  return list;
+}
+
+/* Botones “chip” de bloques */
+function renderChips(){
+  const chips = $('chips');
+  chips.innerHTML = '';
+  const blocks = ['Todos', ...new Set(nivelWords().map(w => w.bloque))];
+  blocks.forEach(b => {
+    const btn = document.createElement('button');
+    btn.className = 'chip' + (selectedBloque===b ? ' active' : '');
+    btn.textContent = b;
+    btn.onclick = () => {
+      selectedBloque = b;
+      idx = 0;
+      renderChips();
+      renderCurrent();
+    };
+    chips.appendChild(btn);
+  });
+}
+
+// -----------------------------------------------------------------------------
+//  PRÁCTICA DE PALABRA
+// -----------------------------------------------------------------------------
+function renderCurrent(){
+  const list = currentWords();
+
+  if(!list.length){
+    $('practicaCard').classList.add('oculto');
+    $('reconBody').classList.add('oculto');
+    $('visual').innerHTML      = '<div class="emoji-big">📭</div>';
+    $('wordText').textContent  = 'No hay palabras aquí';
+    $('starBadge').textContent = '';
+    $('syllGuide').innerHTML   = '';
+    $('syllOptions').innerHTML = '';
+    $('build').textContent      = '';
+    $('writeInput').value      = '';
+    $('writeFeedback').textContent = '';
+    return;
+  }
+
+  if(idx < 0) idx = 0;
+  if(idx >= list.length) idx = list.length-1;
+
+  current  = list[idx];
+  assembled = [];
+  pistas = 0;
+
+  const foto = fotos[current.id] || current.emoji;
+  $('visual').innerHTML = foto.startsWith('data:image')
+    ? `<img src="${esc(foto)}" style="width:180px;height:180px;object-fit:cover;border-radius:18px">`
+    : `<div class="emoji-big">${esc(foto)}</div>`;
+
+  $('wordText').textContent = current.palabra;
+  const done = dominadas.includes(current.id);
+  $('wordCard').classList.toggle('done', done);
+  $('starBadge').textContent = done ? '⭐' : '☆';
+
+  pistas = 0;
+  const modo = $('modoSelect').value;
+  $('practicaCard').classList.toggle('oculto', modo === 'reconocer');
+  $('reconBody').classList.toggle('oculto', modo !== 'reconocer');
+
+  if(modo === 'reconocer'){
+    renderRecon();
+    updateStats();
+    return;
+  }
+
+  // reset UI
+  $('build').textContent = '';
+  $('writeInput').value = '';
+  $('writeFeedback').textContent = '';
+
+  // sílabas guía (escucha)
+  const guide = $('syllGuide');
+  guide.innerHTML = '';
+  current.silabas.forEach(s => {
+    const b = document.createElement('button');
+    b.className = 'btn voice';
+    b.textContent = s;
+    b.onclick = () => speak(s,0.8);
+    guide.appendChild(b);
+  });
+
+  // opciones (sílabas mezcladas)
+  const allSils = new Set(words.flatMap(w => w.silabas));
+  const distractores = shuffle([...allSils].filter(s => !current.silabas.includes(s)));
+  const baseSils = [...new Set(current.silabas)];
+  const opts = shuffle(baseSils.concat(distractores.slice(0, Math.max(1, baseSils.length-1))));
+
+  const optContainer = $('syllOptions');
+  optContainer.innerHTML = '';
+  opts.forEach(s => {
+    const b = document.createElement('button');
+    b.className = 'btn voice';
+    b.textContent = s;
+    b.onclick = () => selectSyl(s);
+    optContainer.appendChild(b);
+  });
+
+  updateStats();
+}
+
+/* Cuando el niño elige una sílaba */
+function selectSyl(s){
+  if(!current) return;
+  speak(s,0.85);
+  const expected = current.silabas[assembled.length];
+
+  if(s === expected){
+    pistas = 0;
+    assembled.push(s);
+    $('build').textContent = assembled.join(' - ');
+    if(assembled.length === current.silabas.length){
+      markDominada();
+      const fb = $('writeFeedback');
+      fb.textContent = '¡Muy bien! ⭐';
+      fb.style.color = 'var(--success)';
+      setTimeout(()=>{
+        idx = (idx+1) % currentWords().length;
+        renderCurrent();
+      }, retrasoAvance());
+    }
+  }else{
+    pistas++;
+    const fb = $('writeFeedback');
+    if(pistas === 1){
+      fb.textContent = 'Escucha la sílaba';
+      fb.style.color = 'var(--accent)';
+      speak(expected, 0.7);
+    }else{
+      fb.textContent = 'Pista: '+expected;
+      fb.style.color = 'var(--danger)';
+    }
+  }
+}
+
+/* Marca la palabra como dominada y guarda el logro */
+function markDominada(){
+  if(!current) return;
+  if(!dominadas.includes(current.id)){
+    dominadas.push(current.id);
+    saveDominadas();
+    addPadreLog('Logro', `Palabra completada: ${current.palabra}`);
+    reward();
+  }
+  updateStats();
+  $('wordCard').classList.add('done');
+  $('starBadge').textContent = '⭐';
+}
+
+/* Enlaza los botones de la sección “Practicar” */
+function initPracticaButtons(){
+  $('btnWord').onclick    = () => current && speak(current.palabra,0.95);
+  $('btnSlow').onclick    = () => {
+    if(!current) return;
+    current.silabas.forEach((s,i)=>setTimeout(()=>speak(s,0.7),i*700));
+  };
+  $('btnPhrase').onclick  = () => current && speak(current.frase,0.9);
+  $('wordCard').onclick   = () => current && speak(current.palabra,0.95);
+
+  $('btnPrev').onclick = () => { idx--; renderCurrent(); };
+  $('btnNext').onclick = () => { idx++; renderCurrent(); };
+
+  // Escritura libre
+  $('writeInput').oninput = e => {
+    if(!current) return;
+    const v  = e.target.value.trim().toUpperCase();
+    const fb = $('writeFeedback');
+
+    if(v === current.palabra){
+      fb.textContent = '¡Excelente escritura! ⭐';
+      fb.style.color = 'var(--success)';
+      speak(current.palabra, 0.9);
+      markDominada();
+    }else if(current.palabra.startsWith(v) && v){
+      fb.textContent = 'Vas bien...';
+      fb.style.color = 'var(--accent)';
+    }else if(v){
+      fb.textContent = 'Revisa la palabra';
+      fb.style.color = 'var(--danger)';
+    }else{
+      fb.textContent = '';
+    }
+  };
+
+  // Foto / emoji
+  $('filePhoto').onchange = e => {
+    compress(e.target.files[0], data => {
+      if(current){
+        fotos[current.id] = data;
+        saveFotos();
+        renderCurrent();
+        $('btnResetPhoto').classList.remove('oculto');
+      }
+    });
+    e.target.value = '';
+  };
+
+  $('btnResetPhoto').onclick = () => {
+    if(current){
+      delete fotos[current.id];
+      saveFotos();
+      renderCurrent();
+      $('btnResetPhoto').classList.add('oculto');
+    }
+  };
+
+  $('btnEmoji').onclick = () => {
+    const grid = $('emojiGrid');
+    grid.innerHTML = '';
+    EMOJIS.forEach(em => {
+      const b = document.createElement('button');
+      b.className = 'emoji-btn';
+      b.textContent = em;
+      b.onclick = () => {
+        if(current){
+          fotos[current.id] = em;
+          saveFotos();
+          renderCurrent();
+        }
+        $('emojiModal').classList.add('oculto');
+      };
+      grid.appendChild(b);
+    });
+    $('emojiModal').classList.remove('oculto');
+  };
+  $('btnCloseEmoji').onclick = () => $('emojiModal').classList.add('oculto');
+
+  // Grabación de audio (3 s)
+  $('btnRecord').onclick = async () => {
+    try{
+      const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+      const rec = new MediaRecorder(stream);
+      const chunks = [];
+
+      rec.ondataavailable = e => chunks.push(e.data);
+      rec.onstop = () => {
+        audioURL = URL.createObjectURL(new Blob(chunks,{type:'audio/webm'}));
+        $('btnPlay').classList.remove('oculto');
+        stream.getTracks().forEach(t => t.stop());
+      };
+      rec.start();
+      $('btnRecord').textContent = '🔴...';
+      setTimeout(()=>{ rec.stop(); $('btnRecord').textContent = '🎤 3s'; },3000);
+    }catch(err){
+      alert('Permite el acceso al micrófono para usar esta función.');
+    }
+  };
+
+  $('btnPlay').onclick = () => audioURL && new Audio(audioURL).play();
+
+  $('modoSelect').onchange = () => {
+    modoActual = $('modoSelect').value;
+    localStorage.setItem('taller_modo_v4', modoActual);
+    renderCurrent();
+  };
+  $('btnSesionIniciar').onclick = iniciarSesion;
+  $('btnSesionPausa').onclick = pausarSesion;
+  $('btnSesionTerminar').onclick = () => terminarSesion(false);
+  $('btnReconSiguiente').onclick = () => { idx++; renderCurrent(); };
+}
+
+// -----------------------------------------------------------------------------
+//  ORACIONES
+// -----------------------------------------------------------------------------
+function renderOracion(){
+  const o = ORACIONES[oracionIdx];
+  $('oracionEmoji').textContent = o.emoji;
+  $('oracionText').innerHTML   = `${o.inicio}<span style="color:var(--accent)">?</span>${o.fin}`;
+
+  const opts = $('oracionOptions');
+  opts.innerHTML = '';
+  shuffle([...o.opciones]).forEach(w => {
+    const b = document.createElement('button');
+    b.className = 'btn';
+    b.textContent = w;
+    b.onclick = () => {
+      speak(w,0.9);
+      const fb = $('oracionFeedback');
+      if(w === o.correcta){
+        $('oracionText').innerHTML = o.completa;
+        fb.textContent = '¡Correcto! ⭐';
+        fb.style.color = 'var(--success)';
+        setTimeout(()=>speak(o.completa,0.9),400);
+        addPadreLog('Logro','Frase: '+o.completa);
+      }else{
+        fb.textContent = 'Inténtalo otra vez';
+        fb.style.color = 'var(--danger)';
+      }
+    };
+    opts.appendChild(b);
+  });
+}
+function initOraciones(){
+  $('btnOracionPrev').onclick = () => {
+    oracionIdx = (oracionIdx-1+ORACIONES.length)%ORACIONES.length;
+    renderOracion();
+  };
+  $('btnOracionNext').onclick = () => {
+    oracionIdx = (oracionIdx+1)%ORACIONES.length;
+    renderOracion();
+  };
+  $('oracionCard').onclick = () => speak($('oracionText').textContent,0.9);
+}
+
+function renderNacho(){
+  const g = $('nacho1Grid');
+  g.innerHTML = '';
+  NACHO1.forEach(texto => {
+    const card = document.createElement('div');
+    card.className = 'progress-item';
+    const strong = document.createElement('strong');
+    strong.textContent = texto;
+    const btn = document.createElement('button');
+    btn.className = 'btn small';
+    btn.textContent = '🔊 Oír';
+    btn.onclick = () => speak(texto,0.9);
+    card.appendChild(strong);
+    card.appendChild(btn);
+    g.appendChild(card);
+  });
+
+  const palabras = $('nacho1Palabras');
+  palabras.innerHTML = '';
+  NACHO1_PALABRAS.forEach(palabra => {
+    const card = document.createElement('div');
+    card.className = 'progress-item';
+    const strong = document.createElement('strong');
+    strong.textContent = palabra;
+    const btn = document.createElement('button');
+    btn.className = 'btn small';
+    btn.textContent = '🔊 Oír';
+    btn.onclick = () => speak(palabra,0.9);
+    card.appendChild(strong);
+    card.appendChild(btn);
+    palabras.appendChild(card);
+  });
+
+  const box = $('nacho2Box');
+  box.innerHTML = '';
+  NACHO2.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'progress-item';
+    if(item.tipo === 'concepto') card.style.background = 'var(--accent-soft)';
+    const strong = document.createElement('strong');
+    strong.textContent = item.texto;
+    card.appendChild(strong);
+    if(item.tipo === 'frase'){
+      const btn = document.createElement('button');
+      btn.className = 'btn small';
+      btn.textContent = '🔊 Oír';
+      btn.onclick = () => speak(item.texto,0.9);
+      card.appendChild(btn);
+    }
+    box.appendChild(card);
+  });
+}
+
+// -----------------------------------------------------------------------------
+//  CAA – Comunicación Aumentativa y Alternativa
+// -----------------------------------------------------------------------------
+function renderCAA(){
+  const grid = $('caaGrid');
+  grid.innerHTML = '';
+  CAA.forEach(item => {
+    const c = document.createElement('div');
+    c.className = 'caa-card';
+    c.innerHTML = `<span>${esc(item.emoji)}</span><small>${esc(item.texto)}</small>`;
+    c.onclick = () => {
+      caaWords.push(item.texto);
+      $('caaPhrase').textContent = caaWords.join(' ');
+      speak(item.texto,0.95);
+    };
+    grid.appendChild(c);
+  });
+}
+function initCAA(){
+  $('btnSpeakCAA').onclick = () => {
+    if(caaWords.join(' ')) speak(caaWords.join(' '));
+  };
+  $('btnClearCAA').onclick = () => {
+    caaWords = [];
+    $('caaPhrase').textContent = '';
+  };
+}
+
+// -----------------------------------------------------------------------------
+//  PROGRESO
+// -----------------------------------------------------------------------------
+function renderProgreso(){
+  const grid = $('progressGrid');
+  grid.innerHTML = '';
+  words.forEach(w => {
+    const done = dominadas.includes(w.id);
+    const b = document.createElement('button');
+    b.className = 'progress-item' + (done ? ' done' : '');
+    b.innerHTML = `
+      <span style="font-size:24px">${done ? '⭐' : '☆'}</span>
+      <strong>${esc(w.palabra)}</strong>
+      <small>${esc(w.bloque)}</small>
+    `;
+    b.onclick = () => {
+      selectedNivel = NIVELES.find(n => n.bloques.includes(w.bloque))?.id || 'todas';
+      $('nivelSelect').value = selectedNivel;
+      selectedBloque = w.bloque;
+      idx = Math.max(0, currentWords().findIndex(x => x.id === w.id));
+      show('practicar');
+      renderChips();
+      renderCurrent();
+    };
+    grid.appendChild(b);
+  });
+
+  updateStats();
+
+  const total = words.length || 1;
+  const pct = Math.round((dominadas.filter(id=>words.some(w=>w.id===id)).length/total)*100);
+  $('progressFill').style.width = pct + '%';
+}
+
+// -----------------------------------------------------------------------------
+//  PALABRAS PERSONALIZADAS
+// -----------------------------------------------------------------------------
+function renderCustomSelect(){
+  const sel = $('customBloque');
+  sel.innerHTML = '';
+  const bloques = [
+    'Vocales','Letra M','Letra P','Letra S','Letra L','Letra T','Letra D',
+    'Letra N','Letra R','Letra C','Letra B','Letra G','Letra F','Letra V',
+    'Trabadas','Mis Palabras'
+  ];
+  bloques.forEach(b => {
+    const o = document.createElement('option');
+    o.value = b;
+    o.textContent = b;
+    sel.appendChild(o);
+  });
+}
+
+/* Única función que muestra las tarjetas personalizadas (se eliminó la duplicada) */
+function renderCustomGrid(){
+  const grid = $('customGrid');
+  grid.innerHTML = '';
+  if(!customWords.length){
+    grid.innerHTML = '<p style="grid-column:1/-1;color:var(--muted)">Todavía no hay palabras guardadas.</p>';
+    return;
+  }
+
+  customWords.forEach(w => {
+    const done = dominadas.includes(w.id);
+    const b = document.createElement('button');
+    b.className = 'progress-item' + (done ? ' done' : '');
+    b.innerHTML = `
+      <span style="font-size:24px">${done ? '⭐' : '☆'}</span>
+      <strong>${esc(w.palabra)}</strong>
+      <small>${esc(w.bloque)}</small>
+    `;
+    b.onclick = () => {
+      const n = NIVELES.find(n => n.bloques.includes(w.bloque));
+      selectedNivel = n ? n.id : 'todas';
+      $('nivelSelect').value = selectedNivel;
+      selectedBloque = w.bloque;
+      idx = Math.max(0, currentWords().findIndex(x => x.id === w.id));
+      show('practicar');
+      renderChips();
+      renderCurrent();
+    };
+    grid.appendChild(b);
+  });
+}
+function initCustom(){
+  $('btnSaveCustom').onclick = () => {
+    const bloque = $('customBloque').value;
+    const palabra= $('customWord').value.trim().toUpperCase();
+    const silRaw = $('customSilabas').value.trim().toUpperCase();
+    const frase = $('customFrase').value.trim() || `Esta es la palabra ${palabra.toLowerCase()}.`;
+    const emoji = $('customEmoji').value.trim() || '⭐';
+    const file  = $('customFile').files[0];
+    const fb    = $('customFeedback');
+
+    if(!palabra || !silRaw){
+      fb.textContent = 'Escribe palabra y sílabas.';
+      fb.style.color = 'var(--danger)';
+      return;
+    }
+
+    const silabas = silRaw.split('-').map(s=>s.trim()).filter(Boolean);
+    const id = `${bloque}|${palabra}`;
+
+    if(words.some(w=>w.id===id)){
+      fb.textContent = 'Esa palabra ya existe en ese bloque.';
+      fb.style.color = 'var(--danger)';
+      return;
+    }
+
+    const finish = foto => {
+      const word = {id, bloque, palabra, silabas, emoji, frase};
+      customWords.push(word);
+      saveWords();
+      words = wordsAll();
+
+      if(foto){
+        fotos[id] = foto;
+        saveFotos();
+      }
+
+      // limpiar campos
+      $('customWord').value = '';
+      $('customSilabas').value = '';
+      $('customFrase').value = '';
+      $('customFile').value = '';
+
+      fb.textContent = '¡Guardado!';
+      fb.style.color = 'var(--success)';
+
+      renderCustomGrid();
+      renderChips();
+      renderCurrent();
+    };
+
+    if(file) compress(file, finish);
+    else    finish(null);
+  };
+}
+
+// -----------------------------------------------------------------------------
+//  JUEGOS EN CASA
+// -----------------------------------------------------------------------------
+function renderJuegos(){
+  const grid = $('juegosGrid');
+  grid.innerHTML = '';
+  JUEGOS.forEach(j => {
+    const done = padre.juegosHoy.includes(j.id);
+    const c = document.createElement('div');
+    c.className = 'progress-item' + (done ? ' done' : '');
+    c.innerHTML = `
+      <span style="font-size:32px">${j.icon}</span>
+      <strong>${j.title}</strong>
+      <small>${done ? 'Completado hoy' : 'Toca para ver'}</small>
+    `;
+    c.onclick = () => {
+      $('juegoTitle').textContent = j.title;
+      $('juegoIcon').textContent  = j.icon;
+      $('juegoDesc').textContent = j.desc;
+      $('juegoSteps').innerHTML   = j.steps;
+      $('juegoModal').classList.remove('oculto');
+    };
+    grid.appendChild(c);
+  });
+}
+function initJuegos(){
+  $('btnCloseJuego').onclick = () => $('juegoModal').classList.add('oculto');
+  $('btnJuegoDone').onclick = () => {
+    const j = JUEGOS.find(x => x.title === $('juegoTitle').textContent);
+    if(j && !padre.juegosHoy.includes(j.id)){
+      padre.juegosHoy.push(j.id);
+      savePadre();
+      addPadreLog('Logro','Juego en casa: '+j.title);
+    }
+    $('juegoModal').classList.add('oculto');
+    renderJuegos();
+  };
+}
+
+// -----------------------------------------------------------------------------
+//  PANEL PADRES
+// -----------------------------------------------------------------------------
+function renderPadres(){
+  const r = $('rutinaList');
+  r.innerHTML = '';
+  if(!padre.rutina.length){
+    r.innerHTML = '<li>Sin pasos. Agrega uno arriba.</li>';
+  }
+  padre.rutina.forEach((p,i)=>{
+    const li = document.createElement('li');
+    li.innerHTML = `<span>${p.done ? '✅' : '⬜'} ${esc(p.txt)}</span><button class="btn small">✓</button>`;
+    li.querySelector('button').onclick = () => {
+      padre.rutina[i].done = !padre.rutina[i].done;
+      savePadre();
+      renderPadres();
+    };
+    r.appendChild(li);
+  });
+
+  const l = $('logList');
+  l.innerHTML = '';
+  if(!padre.log.length){
+    l.innerHTML = '<li>Sin registros.</li>';
+  }
+  padre.log.forEach(item=>{
+    const li = document.createElement('li');
+    li.innerHTML = `<span>${esc(item.type)}: ${esc(item.nota)}<br><small>${esc(item.fecha)}</small></span>`;
+    l.appendChild(li);
+  });
+}
+function initPadres(){
+  $('btnAddRutina').onclick = () => {
+    const txt = $('rutinaInput').value.trim();
+    if(txt){
+      padre.rutina.push({txt,done:false});
+      savePadre();
+      $('rutinaInput').value = '';
+      renderPadres();
+    }
+  };
+  // cambiar tipo de registro
+  document.querySelectorAll('.log-type').forEach(b=>{
+    b.onclick = () => {
+      logType = b.dataset.type;
+      document.querySelectorAll('.log-type').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+    };
+  });
+  $('btnSaveLog').onclick = () => {
+    const txt = $('logInput').value.trim();
+    if(txt){
+      addPadreLog(logType,txt);
+      $('logInput').value = '';
+      renderPadres();
+    }else{
+      alert('Escribe una nota antes de guardar.');
+    }
+  };
+}
+
+// -----------------------------------------------------------------------------
+//  EJERCICIOS DEL LIBRO (estilo Cartilla Nacho)
+// -----------------------------------------------------------------------------
+const LIBRO_FAMILIAS = [
+  {letra:'M', silabas:['MA','ME','MI','MO','MU'],
+   palabras:[{p:'MAMÁ',e:'👩'},{p:'MAPA',e:'🗺️'},{p:'MESA',e:'🪑'},{p:'MISA',e:'⛪'},{p:'MOTO',e:'🏍️'}],
+   oraciones:['Mi papá me mima.','Mi papá me ama.','Mi mamá ama a papá.','Amo a mamá.']},
+  {letra:'P', silabas:['PA','PE','PI','PO','PU'],
+   palabras:[{p:'PAPÁ',e:'👨'},{p:'PATO',e:'🦆'},{p:'PELOTA',e:'⚽'},{p:'PIPA',e:'⭐'},{p:'POMO',e:'🍎'},{p:'PUMA',e:'🐆'}],
+   oraciones:['Papá pela ese palo.','La paloma sale sola a la loma.','Papá puso la pelota.']},
+  {letra:'S', silabas:['SA','SE','SI','SO','SU'],
+   palabras:[{p:'SAPO',e:'🐸'},{p:'SILLA',e:'🪑'},{p:'SIRENA',e:'🧜'},{p:'SOPA',e:'🍲'},{p:'SUMA',e:'➕'},{p:'SOL',e:'☀️'}],
+   oraciones:['Mamá puso mi sopa.','Ese oso pisa mi masa.','Esa mesa sí pesa.','Mi oso se asoma.']},
+  {letra:'T', silabas:['TA','TE','TI','TO','TU'],
+   palabras:[{p:'TAPA',e:'⭐'},{p:'TAZA',e:'☕'},{p:'MALETA',e:'🧳'},{p:'TINA',e:'🛁'},{p:'TOMATE',e:'🍅'},{p:'TULIPÁN',e:'🌷'}],
+   oraciones:['Tu nena tapa la tina.','Mi nene toma su sopa.','Mi pato no teme a ese mono.','Su moto sí pita.']},
+  {letra:'N', silabas:['NA','NE','NI','NO','NU'],
+   palabras:[{p:'NANA',e:'🎵'},{p:'NENA',e:'👧'},{p:'NENE',e:'👶'},{p:'NIDO',e:'🪺'},{p:'NOCHE',e:'🌙'},{p:'NUBE',e:'☁️'}],
+   oraciones:['Esa nena me anima.','Mi mamá mima a su nene.','Mi nene toma su sopa.']},
+  {letra:'L', silabas:['LA','LE','LI','LO','LU'],
+   palabras:[{p:'LUNA',e:'🌙'},{p:'LOBO',e:'🐺'},{p:'LECHE',e:'🥛'},{p:'LATA',e:'🥫'},{p:'LIMA',e:'🍋'},{p:'LAGO',e:'🏞️'}],
+   oraciones:['La luna sale sola.','El lobo sale a la loma.','Lola toma la lima.','Mi lata sí pesa.']},
+  {letra:'D', silabas:['DA','DE','DI','DO','DU'],
+   palabras:[{p:'DADO',e:'🎲'},{p:'DEDO',e:'☝️'},{p:'DIENTE',e:'🦷'},{p:'DULCE',e:'🍬'},{p:'DOS',e:'✌️'}],
+   oraciones:['Dame el dado.','Mi dedo toca el tomate.','El dado da dos.','Mi diente pesa menos.']},
+  {letra:'F', silabas:['FA','FE','FI','FO','FU'],
+   palabras:[{p:'FOTO',e:'📷'},{p:'FOCO',e:'💡'},{p:'FIESTA',e:'🎉'},{p:'FALDA',e:'👗'},{p:'FUEGO',e:'🔥'}],
+   oraciones:['Mamá toma una foto.','El foco alumbra la mesa.','La falda es de Ana.','La fiesta es de mi nena.']},
+  {letra:'B', silabas:['BA','BE','BI','BO','BU'],
+   palabras:[{p:'BOTA',e:'👢'},{p:'BARCO',e:'⛵'},{p:'BOCA',e:'👄'},{p:'BEBÉ',e:'👶'},{p:'BOLO',e:'🎳'}],
+   oraciones:['Mi bota sí pesa.','El barco sale al lago.','El bebé toma su leche.','Lava la boca del bebé.']},
+  {letra:'V', silabas:['VA','VE','VI','VO','VU'],
+   palabras:[{p:'VACA',e:'🐄'},{p:'VELA',e:'🕯️'},{p:'VASO',e:'🥃'},{p:'VIVO',e:'🎵'},{p:'VENA',e:'ℹ️'}],
+   oraciones:['La vaca sale a la loma.','La vela alumbra la mesa.','Ese vaso sí pesa.','La vaca pilla a la loma.']},
+  {letra:'R', silabas:['RA','RE','RI','RO','RU'],
+   palabras:[{p:'RANA',e:'🐸'},{p:'RATÓN',e:'🐭'},{p:'RAMO',e:'💐'},{p:'ROPA',e:'👕'},{p:'ROJO',e:'🔴'}],
+   oraciones:['La rana salta sola.','Mi ratón se asoma.','El ramo es de mamá.','Lava esa ropa.']}
+];
+
+// Cuentos del libro (material breve de apoyo para leer juntos).
+const CUENTOS_LIBRO = [
+  {titulo:'🐸 La Ranita', lineas:[
+    'La Ranita saltó tan alto y tan aprisa,',
+    'que perdió el sombrero, tocó la camisa,',
+    'se coló en la boca de un pato dragón,',
+    'y esto le llenó la barriga de un solo bocado.',
+    'Y así concluyeron, uno, dos y tres,',
+    'Ratón y Ratona, y la Rana después;',
+    'los gatos comieron y el pato cenó,',
+    'y mamá Ranita solita quedó.'
+  ],
+  preguntas:[
+    {p:'¿Qué perdió la Ranita al saltar?', opciones:['EL SOMBRERO','LA MESA','LA SOPA'], correcta:0},
+    {p:'¿Quién cenó al final del cuento?', opciones:['EL PATO','LA RANA','LA LUNA'], correcta:0},
+    {p:'¿Quién quedó solita?', opciones:['MAMÁ RANITA','RATONA','LA ESCOBA'], correcta:0}
+  ]},
+  {titulo:'🌙 El Sol y la Luna', lineas:[
+    'El Sol sale de día y la Luna sale de noche.',
+    'La Luna mira al Sol y le dice: "ven conmigo".',
+    'El Sol le responde: "no puedo, es mi turno".',
+    'La Luna se pone triste y sale su amiga la estrella.',
+    'La estrella le canta una nana muy bonita.',
+    'La Luna sonríe y espera su turno otra vez.',
+    'Y el Sol, contento, le dice: "¡hasta mañana, Luna!".'
+  ],
+  preguntas:[
+    {p:'¿Quién sale de noche?', opciones:['LA LUNA','EL SOL','EL PATO'], correcta:0},
+    {p:'¿Quién le canta una nana a la Luna?', opciones:['LA ESTRELLA','EL LOBO','LA VACA'], correcta:0},
+    {p:'¿Cómo se despide el Sol?', opciones:['HASTA MAÑANA','NUNCA MÁS','NO DICE NADA'], correcta:0}
+  ]},
+  {titulo:'⚽ La pelota de Pili', lineas:[
+    'La pelota de Pili cae en el lago.',
+    'Pili llama a su amigo el pato: "¡ayuda!".',
+    'El pato nada despacio hasta la pelota.',
+    'La pelota salta y salta sobre el agua.',
+    'Al final, el pato la pesca con el pico.',
+    'Pili abraza al pato y juegan hasta la noche.'
+  ],
+  preguntas:[
+    {p:'¿Qué se cayó al lago?', opciones:['LA PELOTA','LA TAZA','EL SOMBRERO'], correcta:0},
+    {p:'¿Quién la buscó en el agua?', opciones:['EL PATO','EL LOBO','LA RANA'], correcta:0},
+    {p:'¿Cómo está Pili al final?', opciones:['CONTENTA','TRISTE','DORMIDA'], correcta:0}
+  ]}
+];
+
+let libroLetra   = 'M';
+let libroRound   = null;
+let libroRoundS  = null;
+let libroCuento  = 0;
+let trazoLista   = {letra:'', items:[]};
+let trazoIdx     = 0;
+let trazoUltimo  = null;
+let dibujando    = false;
+let libroHoy     = null;
+let libroLetrasHechos = null;
+
+function libroHoyReset(){
+ const hoy = new Date().toLocaleDateString();
+ let d = null;
+ try{ d = JSON.parse(localStorage.getItem('taller_libro_hoy_v1') || 'null'); }catch(e){}
+ if(!d || d.fecha !== hoy) d = {fecha:hoy, hechos:0};
+ libroHoy = d;
+}
+function libroLetrasReset(){
+ if(libroLetrasHechos) return;
+ try{ libroLetrasHechos = JSON.parse(localStorage.getItem('taller_libro_letras_v1') || '{}'); }catch(e){ libroLetrasHechos = {}; }
+ if(!libroLetrasHechos || typeof libroLetrasHechos !== 'object') libroLetrasHechos = {};
+}
+function libroMarcarHecho(que){
+ libroHoyReset();
+ libroHoy.hechos++;
+ try{ localStorage.setItem('taller_libro_hoy_v1', JSON.stringify(libroHoy)); }catch(e){}
+ if($('libroStars')) $('libroStars').textContent = libroHoy.hechos;
+ // estrellas acumuladas por letra (progreso a lo largo de los días)
+ libroLetrasReset();
+ libroLetrasHechos[libroLetra] = (libroLetrasHechos[libroLetra] || 0) + 1;
+ try{ localStorage.setItem('taller_libro_letras_v1', JSON.stringify(libroLetrasHechos)); }catch(e){}
+ addPadreLog('Logro','Libro: '+que);
+}
+function familiaLibro(){
+  return LIBRO_FAMILIAS.find(f => f.letra === libroLetra) || LIBRO_FAMILIAS[0];
+}
+
+function renderLibroLetras(){
+  const row = $('libroLetras');
+  row.innerHTML = '';
+  libroLetrasReset();
+  LIBRO_FAMILIAS.forEach(f => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (f.letra === libroLetra ? ' active' : '');
+    const n = libroLetrasHechos[f.letra] || 0;
+    b.textContent = f.letra + (n ? ' ⭐'+n : '');
+    b.onclick = () => { libroLetra = f.letra; renderLibro(); };
+    row.appendChild(b);
+  });
+}
+
+// Divide una palabra en sílabas directas (consonante + vocal), válido para
+// todo el vocabulario del libro: MAMÁ→MA,MÁ · MALETA→MA,LE,TA · TULIPÁN→TU,LI,PÁN
+function silabear(p){
+  const s = p.toLowerCase();
+  const m = s.match(/[^aeiouáéíóúü]*[aeiouáéíóúü]+/g) || [];
+  const rest = s.replace(/[^aeiouáéíóúü]*[aeiouáéíóúü]+/g, '');
+  if(m.length) m[m.length-1] += rest;
+  else m.push(s);
+  return m.map(x => x.toUpperCase());
+}
+
+// Lee la palabra sílaba por sílaba, pausada (ritmo articulatorio)
+function speakPorSilabas(p){
+  speak(p,0.9);
+  setTimeout(() => silabear(p).forEach(s => speak(s,0.75)), 1200);
+}
+
+function renderLibroFamilia(){
+  const f = familiaLibro();
+  $('libroLetra').textContent = f.letra;
+  const sRow = $('libroSilabas');
+  sRow.innerHTML = '';
+  f.silabas.forEach(s => {
+    const b = document.createElement('button');
+    b.className = 'btn voice';
+    b.textContent = s;
+    b.onclick = () => speak(s,0.8);
+    sRow.appendChild(b);
+  });
+  const grid = $('libroPalabras');
+  grid.innerHTML = '';
+  f.palabras.forEach(p => {
+    const c = document.createElement('div');
+    c.className = 'caa-card';
+    c.innerHTML = `<span>${esc(p.e)}</span><small>${esc(p.p)}</small>`;
+    c.onclick = () => speak(p.p,0.9);
+    grid.appendChild(c);
+    // botón para oír la palabra en sílabas (ritmo ma-le-ta)
+    const b = document.createElement('button');
+    b.className = 'btn small';
+    b.textContent = '🎵 por sílabas';
+    b.style.gridColumn = '1 / -1';
+    b.onclick = e => { e.stopPropagation(); speakPorSilabas(p.p); };
+    grid.appendChild(b);
+  });
+}
+
+function libroNuevoRound(){
+  const f = familiaLibro();
+  // Solo sílabas que tienen al menos una palabra que empiece así
+  const pares = [];
+  f.silabas.forEach(s => {
+    f.palabras.forEach(p => { if(p.p.startsWith(s)) pares.push({s,p:p.p}); });
+  });
+  if(!pares.length) return;
+  const elegido = pares[Math.floor(Math.random()*pares.length)];
+  // Distractores: palabras del libro (todas las familias) + banco principal
+  const pool = [...new Set([
+    ...LIBRO_FAMILIAS.flatMap(x => x.palabras.map(pp => pp.p)),
+    ...words.map(w => w.palabra)
+  ])].filter(w => w !== elegido.p);
+  const distractores = shuffle(pool).slice(0, ajustes.facil ? 1 : 2);
+  libroRound = elegido;
+  $('libroPregunta').innerHTML =
+    `¿Cuál palabra empieza con <span style="color:var(--accent)">${esc(elegido.s)}</span>?`;
+  const opts = $('libroOpciones');
+  opts.innerHTML = '';
+  $('libroFeedback').textContent = '';
+  $('libroFeedback').style.color = '';
+  shuffle([elegido.p, ...distractores]).forEach(w => {
+    const b = document.createElement('button');
+    b.className = 'btn';
+    b.textContent = w;
+    b.onclick = () => {
+      speak(w,0.9);
+      const fb = $('libroFeedback');
+      if(w === elegido.p){
+        fb.textContent = '¡Muy bien! ⭐';
+        fb.style.color = 'var(--success)';
+        libroMarcarHecho('Sílaba '+elegido.s+' → '+elegido.p);
+        setTimeout(libroNuevoRound, retrasoAvance());
+      }else{
+        fb.textContent = 'Intenta otra vez';
+        fb.style.color = 'var(--danger)';
+      }
+    };
+    opts.appendChild(b);
+  });
+}
+
+// Juego de discriminación silábica: oír una palabra y elegir su sílaba inicial
+function libroNuevoRoundSilaba(){
+  const f = familiaLibro();
+  const pares = [];
+  f.silabas.forEach(s => {
+    f.palabras.forEach(p => { if(p.p.startsWith(s)) pares.push({s,p:p.p}); });
+  });
+  if(!pares.length){ $('libroPreguntaSilaba').textContent = ''; $('libroOpcionesSilaba').innerHTML = ''; return; }
+  const elegido = pares[Math.floor(Math.random()*pares.length)];
+  const distractores = shuffle(f.silabas.filter(s => s !== elegido.s)).slice(0, ajustes.facil ? 1 : 2);
+  libroRoundS = elegido;
+  $('libroPreguntaSilaba').innerHTML =
+    `¿Con qué sílaba empieza <span style="color:var(--accent)">${esc(elegido.p)}</span>? ` +
+    `<button class="btn small voice" id="btnOirSilaba">🔊 oír</button>`;
+  $('btnOirSilaba').onclick = () => speak(elegido.p,0.9);
+  const opts = $('libroOpcionesSilaba');
+  opts.innerHTML = '';
+  $('libroFeedbackSilaba').textContent = '';
+  $('libroFeedbackSilaba').style.color = '';
+  speak(elegido.p,0.9);
+  shuffle([elegido.s, ...distractores]).forEach(s => {
+    const b = document.createElement('button');
+    b.className = 'btn voice';
+    b.textContent = s;
+    b.onclick = () => {
+      const fb = $('libroFeedbackSilaba');
+      if(s === elegido.s){
+        fb.textContent = '¡Muy bien! ⭐ '+elegido.p+' = '+elegido.s;
+        fb.style.color = 'var(--success)';
+        libroMarcarHecho('Discriminación: '+elegido.p+' → '+elegido.s);
+        setTimeout(libroNuevoRoundSilaba, retrasoAvance());
+      }else{
+        fb.textContent = 'Intenta otra vez';
+        fb.style.color = 'var(--danger)';
+        speak(s,0.8);
+      }
+    };
+    opts.appendChild(b);
+  });
+}
+
+function renderLibroOraciones(){
+  const f = familiaLibro();
+  const box = $('libroOraciones');
+  box.innerHTML = '';
+  f.oraciones.forEach(texto => {
+    const card = document.createElement('div');
+    card.className = 'cuento-line';
+    const zone = document.createElement('div');
+    zone.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:1';
+    const strong = document.createElement('strong');
+    strong.style.cssText = 'font-size:18px;width:100%';
+    strong.textContent = texto;
+    zone.appendChild(strong);
+    texto.replace(/[.,;¡!¿?]/g,'').split(' ').filter(Boolean).forEach(pal => {
+      const b = document.createElement('button');
+      b.className = 'chip';
+      b.textContent = pal;
+      b.onclick = () => speak(pal,0.85);
+      zone.appendChild(b);
+    });
+    const actions = document.createElement('div');
+    actions.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end';
+    const btnOir = document.createElement('button');
+    btnOir.className = 'btn small';
+    btnOir.textContent = '🔊 Oír';
+    btnOir.onclick = () => speak(texto,0.9);
+    const btnLeido = document.createElement('button');
+    btnLeido.className = 'btn small success';
+    btnLeido.textContent = '✔ Ya lo leí';
+    btnLeido.onclick = () => {
+      if(btnLeido.dataset.hecho) return;
+      btnLeido.dataset.hecho = '1';
+      btnLeido.textContent = '⭐ Leído';
+      libroMarcarHecho('Lectura: '+texto);
+    };
+    actions.appendChild(btnOir);
+    actions.appendChild(btnLeido);
+    card.appendChild(zone);
+    card.appendChild(actions);
+    box.appendChild(card);
+  });
+}
+
+function dibujarGuiaTrazo(){
+  const cv = $('trazoCanvas');
+  if(!cv) return;
+  const ctx = cv.getContext('2d');
+  ctx.setLineDash([]);
+  ctx.clearRect(0,0,cv.width,cv.height);
+  // líneas guía como cuaderno
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = 2;
+  [0.3,0.7].forEach(r => {
+    ctx.beginPath();
+    ctx.moveTo(0, cv.height*r);
+    ctx.lineTo(cv.width, cv.height*r);
+    ctx.stroke();
+  });
+  const texto = $('trazoPalabra').textContent || '';
+  if(!texto) return;
+  let size = 110;
+  ctx.font = `900 ${size}px 'Segoe UI', system-ui, sans-serif`;
+  while(ctx.measureText(texto).width > cv.width - 40 && size > 30){
+    size -= 6;
+    ctx.font = `900 ${size}px 'Segoe UI', system-ui, sans-serif`;
+  }
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 3;
+  ctx.setLineDash([9,8]);
+  ctx.strokeText(texto, cv.width/2, cv.height/2);
+  ctx.setLineDash([]);
+}
+
+function renderTrazo(){
+  const f = familiaLibro();
+  if(trazoLista.letra !== libroLetra){
+    trazoLista = {letra:libroLetra, items:[...f.silabas, ...f.palabras.map(p => p.p)]};
+    trazoIdx = 0;
+  }
+  if(trazoIdx >= trazoLista.items.length) trazoIdx = 0;
+  $('trazoPalabra').textContent = trazoLista.items[trazoIdx];
+  dibujarGuiaTrazo();
+}
+
+function renderLibroCuentos(){
+  const row = $('libroCuentos');
+  row.innerHTML = '';
+  CUENTOS_LIBRO.forEach((c, i) => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (i === libroCuento ? ' active' : '');
+    b.textContent = c.titulo;
+    b.onclick = () => { libroCuento = i; renderLibroCuento(); };
+    row.appendChild(b);
+  });
+}
+
+function renderLibroCuento(){
+  renderLibroCuentos();
+  const c = CUENTOS_LIBRO[libroCuento] || CUENTOS_LIBRO[0];
+  const box = $('libroCuento');
+  box.innerHTML = '';
+  c.lineas.forEach(t => {
+    const li = document.createElement('div');
+    li.className = 'cuento-line';
+    const s = document.createElement('span');
+    s.textContent = t;
+    const b = document.createElement('button');
+    b.className = 'btn small';
+    b.textContent = '🔊';
+    b.onclick = () => speak(t,0.9);
+    li.appendChild(s);
+    li.appendChild(b);
+    box.appendChild(li);
+  });
+  const pq = $('libroCuentoPreg');
+  pq.innerHTML = '';
+  c.preguntas.forEach(q => {
+    const wrap = document.createElement('div');
+    wrap.style.margin = '12px 0';
+    const p = document.createElement('p');
+    p.style.fontWeight = '800';
+    p.textContent = q.p;
+    const row = document.createElement('div');
+    row.className = 'row';
+    shuffle([...q.opciones]).forEach(op => {
+      const b = document.createElement('button');
+      b.className = 'btn';
+      b.textContent = op;
+      b.onclick = () => {
+        if(op === q.opciones[q.correcta]){
+          b.classList.add('success');
+          if(!b.dataset.hecho){
+            b.dataset.hecho = '1';
+            libroMarcarHecho('Cuento: '+q.p);
+          }
+          speak('¡Muy bien!',0.95);
+        }else{
+          b.classList.remove('success');
+        }
+      };
+      row.appendChild(b);
+    });
+    wrap.appendChild(p);
+    wrap.appendChild(row);
+    pq.appendChild(wrap);
+  });
+}
+
+function renderLibro(){
+  libroHoyReset();
+  $('libroStars').textContent = libroHoy.hechos;
+  renderLibroLetras();
+  renderLibroFamilia();
+  libroNuevoRound();
+  libroNuevoRoundSilaba();
+  renderLibroOraciones();
+  renderTrazo();
+  renderLibroCuento();
+}
+
+function initLibro(){
+  const cv = $('trazoCanvas');
+  const posTrazo = e => {
+    const r = cv.getBoundingClientRect();
+    return {x:(e.clientX - r.left) * (cv.width / r.width),
+            y:(e.clientY - r.top)  * (cv.height / r.height)};
+  };
+  cv.addEventListener('pointerdown', e => {
+    dibujando = true;
+    trazoUltimo = posTrazo(e);
+    try{ cv.setPointerCapture(e.pointerId); }catch(err){}
+  });
+  cv.addEventListener('pointermove', e => {
+    if(!dibujando) return;
+    const ctx = cv.getContext('2d');
+    const p = posTrazo(e);
+    ctx.strokeStyle = '#2563eb';
+    ctx.lineWidth = 9;
+    ctx.lineCap = 'round';
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(trazoUltimo.x, trazoUltimo.y);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+    trazoUltimo = p;
+  });
+  ['pointerup','pointercancel'].forEach(ev =>
+    cv.addEventListener(ev, () => { dibujando = false; }));
+
+  $('btnTrazoBorrar').onclick = dibujarGuiaTrazo;
+  $('btnTrazoOtro').onclick = () => {
+    trazoIdx = (trazoIdx + 1) % trazoLista.items.length;
+    renderTrazo();
+  };
+  $('btnTrazoListo').onclick = () => {
+    libroMarcarHecho('Trazo: '+$('trazoPalabra').textContent);
+    reward();
+    trazoIdx = (trazoIdx + 1) % trazoLista.items.length;
+    renderTrazo();
+  };
+  $('btnTrazoPrint').onclick = () => {
+    const f = familiaLibro();
+    const items = [...f.silabas, ...f.palabras.map(p => p.p)];
+    const win = window.open('', '_blank');
+    if(!win) return;
+    win.document.write(`<meta charset="utf-8"><title>Trazos letra ${f.letra}</title>
+      <body style="font-family:sans-serif">
+      <h2>Trazos y copia · letra ${f.letra}</h2>
+      <p>Repasa el modelo con lápiz o crayón y copia al lado. Primero las sílabas, después las palabras.</p>
+      ${items.map(t => `<p style="font-size:50px;font-weight:900;letter-spacing:8px;color:#94a3b8;border-bottom:2px dotted #94a3b8;margin:24px 0">${esc(t)} &nbsp; ${esc(t)}</p>`).join('')}
+      </body>`);
+    win.document.close();
+    win.focus();
+    win.print();
+  };
+  renderLibro();
+}
+
+// -----------------------------------------------------------------------------
+//  MENÚ PRINCIPAL
+// -----------------------------------------------------------------------------
+function initMenu(){
+  $('btnHome').onclick = () => show('inicio');
+  document.querySelectorAll('.menu-card').forEach(b=>{
+    b.onclick = () => show(b.dataset.view);
+  });
+}
+function initProgreso(){
+  $('btnResetProgress').onclick = () => {
+    if(confirm('¿Reiniciar todas las estrellas?')){
+      dominadas = [];
+      saveDominadas();
+      renderProgreso();
+    }
+  };
+}
+
+// -----------------------------------------------------------------------------
+//  INICIO DE LA APLICACIÓN
+// -----------------------------------------------------------------------------
+
+
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape'){
+    $('emojiModal').classList.add('oculto');
+    $('juegoModal').classList.add('oculto');
+  }
+});
+
+function init(){
+  words = wordsAll();
+  initModo();
+  initAjustes();
+  initLevels();
+  renderChips();
+  renderCurrent();
+  renderOracion();
+  renderNacho();
+  renderCAA();
+  renderCustomSelect();
+  renderCustomGrid();
+  updateStats();
+
+  initMenu();
+  $('btnIrInstrucciones').onclick = () => show('instrucciones');
+  $('btnIrNacho').onclick = () => show('nacho');
+  initPracticaButtons();
+  initOraciones();
+  initCAA();
+  initJuegos();
+  initPadres();
+
+  initLibro();
+  initCustom();
+  initProgreso();
+  initRespaldo();
+  initKofi();
+  aplicarAjustes();
+
+  // comienza en la pantalla de inicio
+  show('inicio');
+}
+init();
+</script>
+</body>
+</html>
